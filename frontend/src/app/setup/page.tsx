@@ -111,6 +111,7 @@ export default function SetupPage() {
     instagram_handle: '',
   });
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [licenseKey, setLicenseKey] = useState('');
   const passwordsEntered = form.password.length > 0 && form.confirmPassword.length > 0;
   const passwordsMatch = !passwordsEntered || form.password === form.confirmPassword;
   const ownerEmail = form.email.trim().toLowerCase();
@@ -335,6 +336,7 @@ export default function SetupPage() {
         setup_profile: profile,
         service_model: serviceModel,
         terms_accepted: termsAccepted,
+        license_key: licenseKey.trim() || undefined,
         master_pin: masterPinAvailable ? masterPin : undefined,
         owner_approval_pin: ownerApprovalPin,
         owner_approval_pin_confirmation: ownerApprovalPinConfirm,
@@ -1016,6 +1018,28 @@ export default function SetupPage() {
                   <p className="mt-2 text-sm text-muted-foreground">{locale.startsWith('ar') ? 'الخدمات السحابية غير متاحة في هذا الإصدار. احتفظ بالرمز الرئيسي ونسخة احتياطية آمنة.' : 'Cloud services are unavailable in this release. Keep your Master PIN and a secure backup.'}</p>
                 </div>
                 <p className="text-xs text-muted-foreground bg-muted rounded-lg p-3">{t('cloudRecoveryNoteDisabled')}</p>
+
+                <div className="gulf-panel p-5 space-y-2">
+                  <label htmlFor="setup-license-key" className="font-bold text-foreground">
+                    {locale.startsWith('ar') ? 'مفتاح الترخيص (اختياري)' : 'License key (optional)'}
+                  </label>
+                  <textarea
+                    id="setup-license-key"
+                    data-testid="setup-license-key"
+                    dir="ltr"
+                    rows={3}
+                    spellCheck={false}
+                    value={licenseKey}
+                    onChange={(e) => setLicenseKey(e.target.value)}
+                    placeholder="GPL1...."
+                    className="w-full rounded-md border bg-background p-2 font-mono text-xs"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    {locale.startsWith('ar')
+                      ? 'الصق المفتاح الذي استلمته من GULF CCTV. يتم ربط هذا الجهاز تلقائيًا عند الاتصال بالإنترنت لمرة واحدة. بدون مفتاح تعمل نسخة تجريبية لمدة 14 يومًا.'
+                      : 'Paste the key you received from GULF CCTV. This computer links itself automatically the first time it is online. Without a key, a 14-day trial runs.'}
+                  </p>
+                </div>
 
                 <Button onClick={() => setStep(6)} className="w-full" size="lg">
                   {t('continue')} <ArrowRight className="w-4 h-4 ms-2 rtl-flip" />

@@ -52,7 +52,7 @@ const dict = {
     activated: 'License activated',
     deactivate: 'Deactivate / transfer',
     deactivateConfirm:
-      'Deactivate the license on this device? You will get a transfer receipt to give GULF CCTV so they can issue a key for a new device. Your data is never deleted.',
+      'Deactivate the license on this device? The device slot is freed online when connected. Your data is never deleted.',
     cancel: 'Cancel',
     confirmDeactivate: 'Yes, deactivate',
     receiptTitle: 'Transfer receipt',
@@ -128,6 +128,7 @@ interface LicensePayload {
   max_branches: number;
   modules: string[];
   devices: string[];
+  activation?: 'online';
 }
 
 interface LicenseState {
@@ -138,6 +139,7 @@ interface LicenseState {
   grace_ends_at: string | null;
   device_fingerprint: string;
   message: string | null;
+  online?: { receipt_valid: boolean; recheck_by: string | null; needs_recheck: boolean; denied: string | null };
 }
 
 interface LicenseEvent {
@@ -297,6 +299,20 @@ export function LicenseSettingsTab() {
                       <dt className="text-muted-foreground">{t('devices')}</dt>
                       <dd className="font-medium text-foreground">{payload.max_devices}</dd>
                     </div>
+                    {state.online && (
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-muted-foreground">
+                          {locale.startsWith('ar') ? 'ربط الجهاز' : 'This computer'}
+                        </dt>
+                        <dd className="font-medium text-foreground">
+                          {state.online.denied
+                            ? locale.startsWith('ar') ? 'مرفوض' : 'Refused'
+                            : state.online.receipt_valid
+                              ? locale.startsWith('ar') ? 'مرتبط بالمفتاح' : 'Linked to this key'
+                              : locale.startsWith('ar') ? 'بانتظار الاتصال بالإنترنت' : 'Waiting for internet'}
+                        </dd>
+                      </div>
+                    )}
                     <div className="flex justify-between gap-2">
                       <dt className="text-muted-foreground">{t('branches')}</dt>
                       <dd className="font-medium text-foreground">{payload.max_branches}</dd>

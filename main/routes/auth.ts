@@ -17,6 +17,7 @@ import {
 } from '../db';
 import { getJWTSecret } from '../security/jwt-secret';
 import { seedSetupProfile } from '../setup/seed-data';
+import { activateLicenseOnline, verifyToken as verifyLicenseKey } from '../services/licensing';
 import { authorizeMasterPin, isMasterPinAvailable, setMasterPin } from '../services/master-pin';
 import {
   authRateLimit,
@@ -1684,6 +1685,7 @@ router.post('/setup/initialize', (req: Request, res: Response) => {
       owner_approval_pin,
       owner_approval_pin_confirmation,
     } = req.body;
+    const licenseKey = typeof req.body.license_key === 'string' ? req.body.license_key.trim() : '';
     // GULF local-first release: ignore legacy cloud/telemetry opt-ins from old clients.
     const analyticsLevel = 'off';
     const telemetryChoice = 'false';
@@ -1743,6 +1745,12 @@ router.post('/setup/initialize', (req: Request, res: Response) => {
       return res.status(400).json({ error: 'A valid email is required' });
     }
 
+    if (licenseKey) {
+      // Reject a malformed or forged key before anything is created.
+      try { verifyLicenseKey(licenseKey); } catch (e) {
+        return res.status(400).json({ error: (e as Error).message });
+      }
+    }
     if (terms_accepted !== true) {
       return res.status(400).json({
         error:
@@ -1912,6 +1920,9 @@ router.post('/setup/initialize', (req: Request, res: Response) => {
     );
 
     const tenant = buildLocalTenant(db, userId, INITIAL_ADMIN_ROLE);
+
+    // Best effort: a refused or offline activation can be retried from Settings > License.
+    if (licenseKey) void activateLicenseOnline(db, licenseKey).catch(() => undefined);
 
     res.json({
       access_token: token,
