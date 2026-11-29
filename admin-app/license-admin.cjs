@@ -14,6 +14,13 @@
  *       --max-devices 2 --max-branches 1 --modules '*' [--device FP ...]
  *   node license-admin.cjs issue --customer "Cafe Y" --type perpetual --max-devices 1
  *   node license-admin.cjs trial --customer "Cafe Z" [--days 14]
+ *
+ * Online keys (default when no --device is given): the customer enters the key once; each PC
+ * binds itself through the activation service, which counts devices against --max-devices.
+ *   node license-admin.cjs issue --customer "Cafe W" --type annual --days 365 --max-devices 3
+ * Service commands (need GULF_LICENSE_SERVER_URL and GULF_LICENSE_ADMIN_TOKEN):
+ *   devices --lic-id GL-... | free-device --lic-id GL-... --fingerprint FP
+ *   set-limit --lic-id GL-... --max-devices 5 | revoke --lic-id GL-... | unrevoke --lic-id GL-...
  *   node license-admin.cjs inspect --key "GPL1...."
  *   node license-admin.cjs verify-receipt --key "GPL1...." --receipt "GPLR1...."
  */
@@ -109,8 +116,12 @@ function issueLicense(args, forceType) {
   const maxBranches = positiveInteger(argValue(args, 'max-branches', '1'), 'max-branches', 10000);
   const devices = argValues(args, 'device');
   const modules = argValues(args, 'modules').length ? argValues(args, 'modules') : ['*'];
-  if (!devices.length || devices.length > maxDevices || new Set(devices).size !== devices.length ||
-      devices.some(d => !/^[a-f0-9]{32}$/.test(d))) throw new Error('Provide valid unique --device fingerprints within the device limit');
+  // Default: online key. The customer pastes it once; each PC binds itself through the
+  // activation service, which counts devices against --max-devices. Pass --device to issue a
+  // legacy offline key bound to specific fingerprints instead.
+  const online = devices.length === 0;
+  if (!online && (devices.length > maxDevices || new Set(devices).size !== devices.length ||
+      devices.some(d => !/^[a-f0-9]{32}$/.test(d)))) throw new Error('Provide valid unique --device fingerprints within the device limit');
   if (modules.length > 128 || modules.some(m => !/^(?:\*|[a-z0-9_-]{1,64})$/.test(m))) throw new Error('Invalid modules');
   const now = new Date();
   const payload = {
@@ -123,12 +134,29 @@ function issueLicense(args, forceType) {
     max_branches: maxBranches,
     modules,
     devices,
+    ...(online ? { activation: 'online' } : {}),
   };
   const key = sign(payload, args.includes('--development-key'));
   const record = { ...payload, key };
   fs.appendFileSync(REGISTRY_PATH, JSON.stringify(record) + '\n', { mode: 0o600 });
   return record;
 }
+
+async function serviceCall(method, path, body) {
+  const base = (process.env.GULF_LICENSE_SERVER_URL || '').replace(/\/+$/, '');
+  const token = process.env.GULF_LICENSE_ADMIN_TOKEN || '';
+  if (!base || !token) throw new Error('Set GULF_LICENSE_SERVER_URL and GULF_LICENSE_ADMIN_TOKEN');
+  const res = await fetch(base + path, { method, headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.error || ('Service error ' + res.status));
+  return json;
+}
+const remote = {
+  devices: licId => serviceCall('GET', '/v1/admin/devices?lic_id=' + encodeURIComponent(licId)),
+  free: (licId, fingerprint) => serviceCall('POST', '/v1/admin/free', { lic_id: licId, fingerprint }),
+  limit: (licId, maxDevices) => serviceCall('POST', '/v1/admin/limit', { lic_id: licId, max_devices: maxDevices }),
+  revoke: (licId, revoked) => serviceCall('POST', '/v1/admin/revoke', { lic_id: licId, revoked }),
+};
 
 function cmdIssue(args, forceType) {
   const record = issueLicense(args, forceType);
@@ -185,8 +213,8 @@ function issuerStatus() {
 }
 
 function listLicenses() {
-  return registryRecords().map(({ lic_id, customer, type, issued_at, expires_at, max_devices, max_branches, modules, devices }) =>
-    ({ lic_id, customer, type, issued_at, expires_at, max_devices, max_branches, modules, devices }));
+  return registryRecords().map(({ lic_id, customer, type, issued_at, expires_at, max_devices, max_branches, modules, devices, activation }) =>
+    ({ lic_id, customer, type, issued_at, expires_at, max_devices, max_branches, modules, devices, activation }));
 }
 
 function issueFromForm(input) {
@@ -214,8 +242,13 @@ switch (cmd) {
   case 'inspect': cmdInspect(args); break;
   case 'verify-receipt': cmdVerifyReceipt(args); break;
   case 'list': cmdList(); break;
+  case 'devices': remote.devices(argValue(args, 'lic-id')).then(r => { console.log(JSON.stringify(r, null, 2)); }).catch(e => { console.error(e.message); process.exitCode = 1; }); break;
+  case 'free-device': remote.free(argValue(args, 'lic-id'), argValue(args, 'fingerprint')).then(r => console.log(r.removed ? 'Slot freed' : 'Device was not registered')).catch(e => { console.error(e.message); process.exitCode = 1; }); break;
+  case 'set-limit': remote.limit(argValue(args, 'lic-id'), argValue(args, 'max-devices') === 'default' ? null : Number(argValue(args, 'max-devices'))).then(() => console.log('Limit updated')).catch(e => { console.error(e.message); process.exitCode = 1; }); break;
+  case 'revoke': remote.revoke(argValue(args, 'lic-id'), true).then(() => console.log('Key revoked: PCs lose selling at their next online check')).catch(e => { console.error(e.message); process.exitCode = 1; }); break;
+  case 'unrevoke': remote.revoke(argValue(args, 'lic-id'), false).then(() => console.log('Key restored')).catch(e => { console.error(e.message); process.exitCode = 1; }); break;
   default:
-    console.log('GULF CCTV License Admin\nCommands: init | pubkey | issue | trial | inspect | list | verify-receipt');
+    console.log('GULF CCTV License Admin\nCommands: init | pubkey | issue | trial | inspect | list | verify-receipt | devices | free-device | set-limit | revoke | unrevoke');
 }
 } catch (error) { console.error(error.message); process.exitCode = 1; }
 

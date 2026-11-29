@@ -12,7 +12,13 @@ try {
   assert.equal(run('init').status, 0);
   assert.notEqual(run('init').status, 0);
   assert.notEqual(run('issue', '--customer', 'Test Cafe', '--device', fp).status, 0);
-  assert.notEqual(run('issue', '--development-key', '--customer', 'Test Cafe').status, 0);
+  const onlineIssued = run('issue', '--development-key', '--customer', 'Online Cafe', '--max-devices', '3');
+  assert.equal(onlineIssued.status, 0, onlineIssued.stderr);
+  const onlineKey = onlineIssued.stdout.match(/GPL1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/)[0];
+  const onlinePayload = JSON.parse(Buffer.from(onlineKey.split('.')[1], 'base64url').toString());
+  assert.equal(onlinePayload.activation, 'online');
+  assert.equal(onlinePayload.max_devices, 3);
+  assert.deepEqual(onlinePayload.devices, []);
   assert.notEqual(run('issue', '--development-key', '--customer', 'Test Cafe', '--device', fp, '--days', '1abc').status, 0);
   assert.notEqual(run('issue', '--development-key', '--customer', 'Test Cafe', '--device', fp, '--max-devices', '0').status, 0);
   const issued = run('issue', '--development-key', '--customer', 'Test Cafe', '--device', fp);
@@ -23,7 +29,7 @@ try {
   assert.equal(listed.status, 0);
   assert.match(listed.stdout, /Test Cafe/);
   assert.ok(!listed.stdout.includes(key));
-  const row = JSON.parse(fs.readFileSync(path.join(dir, 'issued-licenses.jsonl'), 'utf8').trim());
+  const row = JSON.parse(fs.readFileSync(path.join(dir, 'issued-licenses.jsonl'), 'utf8').trim().split('\n').find(l => l.includes('Test Cafe')));
   const claim = 'GPLR1.' + Buffer.from(row.lic_id + '|' + fp + '|' + new Date().toISOString()).toString('base64url') + '.' + '0'.repeat(24);
   const checked = run('verify-receipt', '--receipt', claim);
   assert.equal(checked.status, 2);

@@ -41,6 +41,7 @@ import {
   resolveUpdateChannel,
 } from './update-channel';
 import { computeTaxPackUpdates, fetchRemoteTaxPackCatalog } from './tax-packs/catalog';
+import { startLicenseMaintenance } from './services/licensing';
 import { startServer, stopServer, getLocalIP, isServerRunning, getServerPort } from './server';
 import { cloudSync } from './services/cloud-sync';
 import { isOfflineMode, onOfflineModeEnabled } from './services/offline-mode';
@@ -1632,6 +1633,7 @@ async function initialize(): Promise<void> {
       console.log('[Flo] Starting local server...');
       await startServer();
       if (isShutdownRequested()) return;
+      startLicenseMaintenance(getDatabase);
 
       cloudSync.start();
       telemetry.start();
