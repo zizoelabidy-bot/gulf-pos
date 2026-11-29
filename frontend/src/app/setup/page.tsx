@@ -72,18 +72,9 @@ const SELECTABLE_LANGUAGES: Language[] = (Object.keys(LANGUAGES) as Language[]).
 const SETUP_STATUS_MAX_RETRIES = 2;
 const SETUP_STATUS_RETRY_DELAY_MS = 400;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const SUSPECT_EMAIL_TLDS = new Set(['example', 'invalid', 'lcaol', 'local', 'localhost', 'test']);
 
 function isValidOwnerEmail(email: string): boolean {
   return EMAIL_PATTERN.test(email);
-}
-
-function hasSuspectEmailDomain(email: string): boolean {
-  if (!isValidOwnerEmail(email)) return false;
-  const domain = email.split('@').pop()?.toLowerCase() || '';
-  const labels = domain.split('.');
-  const tld = labels[labels.length - 1] || '';
-  return SUSPECT_EMAIL_TLDS.has(tld);
 }
 
 export default function SetupPage() {
@@ -125,8 +116,6 @@ export default function SetupPage() {
   const ownerEmail = form.email.trim().toLowerCase();
   const ownerEmailEntered = ownerEmail.length > 0;
   const ownerEmailInvalid = ownerEmailEntered && !isValidOwnerEmail(ownerEmail);
-  const ownerEmailWarning =
-    ownerEmailEntered && !ownerEmailInvalid && hasSuspectEmailDomain(ownerEmail);
 
   const [masterPinAvailable, setMasterPinAvailable] = useState<boolean | null>(null);
   const [masterPin, setMasterPin] = useState('');
@@ -785,11 +774,11 @@ export default function SetupPage() {
                     {ownerEmailInvalid && (
                       <p className="text-xs font-medium text-red-600">{t('errorInvalidEmail')}</p>
                     )}
-                    {ownerEmailWarning && (
-                      <p className="text-xs font-medium text-orange-600">
-                        {t('ownerEmailDomainWarning')}
-                      </p>
-                    )}
+                    <p className="text-xs text-muted-foreground">
+                      {locale.startsWith('ar')
+                        ? 'يُستخدم كاسم دخول على هذا الجهاز فقط. لا يتم إرسال أي بيانات.'
+                        : 'Used only as your login name on this computer. Nothing is sent.'}
+                    </p>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
@@ -1018,7 +1007,7 @@ export default function SetupPage() {
                   <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-3">
                     <Cloud className="w-5 h-5 text-primary" />
                   </div>
-                  <h2 className="text-xl font-semibold mb-2">{t('cloudTitle')}</h2>
+                  <h2 className="text-xl font-semibold mb-2">{locale.startsWith('ar') ? 'التشغيل المحلي والاستعادة' : 'Local operation and recovery'}</h2>
                   <p className="text-muted-foreground text-sm">{locale.startsWith('ar') ? 'إعدادات الاتصال واستعادة الحساب' : 'Connectivity and account recovery'}</p>
                 </div>
 

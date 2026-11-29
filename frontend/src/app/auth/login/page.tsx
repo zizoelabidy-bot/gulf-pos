@@ -29,10 +29,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { ROLE_LABEL_KEYS } from '@/lib/i18n-enums';
-import {
-  SupportTicketForm,
-  PRE_LOGIN_SUPPORT_ENDPOINTS,
-} from '@/components/support/SupportTicketForm';
+import { ContactGulfCard } from '@/components/support/ContactGulfCard';
 
 interface PinPickerUser {
   id: string;
@@ -633,10 +630,7 @@ function LoginContent() {
           <DialogHeader>
             <DialogTitle>{tSupport('dialogTitle')}</DialogTitle>
           </DialogHeader>
-          <SupportTicketForm
-            endpoints={PRE_LOGIN_SUPPORT_ENDPOINTS}
-            showDiagnosticsPreview={false}
-          />
+          <ContactGulfCard />
         </DialogContent>
       </Dialog>
     </div>

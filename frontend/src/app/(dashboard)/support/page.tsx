@@ -6,10 +6,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { LifeBuoy } from 'lucide-react';
 import { useTranslations } from 'use-intl';
-import {
-  SupportTicketForm,
-  type SupportOperationFailure,
-} from '@/components/support/SupportTicketForm';
+import { ContactGulfCard } from '@/components/support/ContactGulfCard';
+import type { SupportOperationFailure } from '@/components/support/SupportTicketForm';
 import { DiagnosticsPanel, type LocalFailure } from '@/components/support/DiagnosticsPanel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
@@ -283,16 +281,7 @@ export default function SupportPage() {
         </TabsList>
         {hub.ticketTabSeen && (
           <TabsContent value={TICKET_TAB} forceMount hidden={hub.tab !== TICKET_TAB}>
-            <SupportTicketForm
-              key={draft.id}
-              initialCategory={draft.category || undefined}
-              initialSubject={draft.subject}
-              initialMessage={draft.message}
-              initialEventCode={draft.eventCode}
-              initialCorrelationId={draft.correlationId}
-              initialOperationFailure={draft.operationFailure}
-              initialDiagnostics={draft.diagnostics}
-            />
+            <ContactGulfCard />
           </TabsContent>
         )}
         <TabsContent value={DIAGNOSTICS_TAB}>
