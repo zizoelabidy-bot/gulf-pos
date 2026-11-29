@@ -7425,6 +7425,7 @@ export default function SettingsPage() {
                   >
                     {t('printerProfileCredit')}
                   </a>
+                  <p className="text-xs text-muted-foreground" dir="ltr">Open-source notice: GULF POS is built on FloCafe (MIT License). License text: licenses/LICENSE.txt</p>
                 </div>
               </div>
 

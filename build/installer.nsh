@@ -2,7 +2,7 @@
 ; and Settings offers a one-time fix. Rules are removed by name only.
 
 !macro customInstall
-  nsExec::Exec 'netsh advfirewall firewall delete rule name="FloCafe Secure Network"'
+  nsExec::Exec 'netsh advfirewall firewall delete rule name="GULF POS Secure Network"'
   Pop $0
   nsExec::Exec 'netsh advfirewall firewall delete rule name="GULF POS Secure Network"'
   Pop $0
@@ -13,6 +13,6 @@
 !macro customUnInstall
   nsExec::Exec 'netsh advfirewall firewall delete rule name="GULF POS Secure Network"'
   Pop $0
-  nsExec::Exec 'netsh advfirewall firewall delete rule name="FloCafe Secure Network"'
+  nsExec::Exec 'netsh advfirewall firewall delete rule name="GULF POS Secure Network"'
   Pop $0
 !macroend

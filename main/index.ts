@@ -1270,7 +1270,7 @@ function startMdns(): void {
   try {
     bonjour = new Bonjour();
     bonjour.publish({
-      name: 'Flo',
+      name: 'GULF POS',
       type: 'http',
       port: getServerPort(),
       host: 'flo', // resolves as flo.local on the LAN
