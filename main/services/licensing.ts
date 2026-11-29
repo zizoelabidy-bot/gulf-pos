@@ -45,7 +45,7 @@ function publicKeyPem(): string {
 // receipts that service returns. The private key lives only in the service
 // secrets and in Zizo's vault, never in this repository.
 const ACTIVATION_PUBLIC_KEY_PEM = `-----BEGIN PUBLIC KEY-----
-MCowBQYDK2VwAyEA2LwnMMVJ+hxrV2p4QE4/jtZ+BgXmK8QFSJnlxrjyoaI=
+MCowBQYDK2VwAyEAUMLr2hHB+v34xZkBvA8iErVYeJ6JJYPvX8hqu1o8gIU=
 -----END PUBLIC KEY-----`;
 
 // Activation service address. Empty on purpose until the owner approves the
