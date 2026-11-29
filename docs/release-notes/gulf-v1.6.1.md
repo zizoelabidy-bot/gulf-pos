@@ -1,6 +1,6 @@
 # GULF POS 1.6.1
 
-Unsigned Windows installer (Windows SmartScreen will warn: More info > Run anyway). Built on the open-source FloCafe project (MIT).
+Unsigned Windows installer (Windows SmartScreen will warn: More info > Run anyway). Built on the open-source GULF POS project (MIT).
 
 ## What's new since 1.4.0
 - Delivery management: delivery orders with address, driver and status tracking.

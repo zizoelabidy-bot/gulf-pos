@@ -182,7 +182,7 @@ staleHelper = isTokenStale;
 function mintToken(userId: string, role: string, iatOffsetSeconds = 0): string {
   const iat = Math.floor(Date.now() / 1000) + iatOffsetSeconds;
   return jwt.sign(
-    { userId, email: `${userId}@flo.local`, role, iat, exp: iat + 3600 },
+    { userId, email: `${userId}@gulfpos.local`, role, iat, exp: iat + 3600 },
     process.env.JWT_SECRET!,
     { algorithm: 'HS256' },
   );
@@ -286,7 +286,7 @@ async function main() {
     ] as const) {
       db.prepare(
         'INSERT INTO users (id, name, email, password, role, is_active, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 1, ?, ?)',
-      ).run(id, `Test ${role}`, `${id}@flo.local`, 'unused', role, ts, ts);
+      ).run(id, `Test ${role}`, `${id}@gulfpos.local`, 'unused', role, ts, ts);
     }
 
     const ownerToken = mintToken('u-owner', 'owner');

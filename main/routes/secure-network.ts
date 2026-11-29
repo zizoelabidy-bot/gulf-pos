@@ -14,7 +14,7 @@ import { installFirewallRuleElevated } from '../security/lan-tls/windows-firewal
 
 const router = Router();
 
-const MDNS_HOST = 'flo.local';
+const MDNS_HOST = 'gulfpos.local';
 
 function withPort(host: string, port: number): string {
   return port === 443 ? `https://${host}` : `https://${host}:${port}`;

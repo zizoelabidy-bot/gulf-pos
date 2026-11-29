@@ -1106,7 +1106,7 @@ async function main() {
   setSetting(db, 'diagnostics_transmission_enabled', 'false');
   db.prepare("DELETE FROM settings WHERE key = 'diagnostics_settings_explicit'").run();
   db.prepare(
-    "INSERT OR IGNORE INTO users (id, name, email, password, role, is_active) VALUES ('diag-upgrade-owner', 'Upgrade Owner', 'upgrade-owner@flo.local', 'x', 'owner', 1)",
+    "INSERT OR IGNORE INTO users (id, name, email, password, role, is_active) VALUES ('diag-upgrade-owner', 'Upgrade Owner', 'upgrade-owner@gulfpos.local', 'x', 'owner', 1)",
   ).run();
   db.pragma('user_version = 108');
   closeDatabase();
@@ -1310,7 +1310,7 @@ async function main() {
   setSetting(db, 'diagnostics_transmission_enabled', 'false');
   db.prepare("DELETE FROM settings WHERE key = 'diagnostics_settings_explicit'").run();
   db.prepare(
-    "INSERT OR IGNORE INTO users (id, name, email, password, role, is_active) VALUES ('diag-upgrade-owner', 'Upgrade Owner', 'upgrade-owner@flo.local', 'x', 'owner', 1)",
+    "INSERT OR IGNORE INTO users (id, name, email, password, role, is_active) VALUES ('diag-upgrade-owner', 'Upgrade Owner', 'upgrade-owner@gulfpos.local', 'x', 'owner', 1)",
   ).run();
   db.pragma('user_version = 108');
   closeDatabase();

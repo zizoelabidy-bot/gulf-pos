@@ -69,7 +69,7 @@ async function run() {
     const db = getDatabase();
     const bcrypt = require('bcryptjs');
     db.prepare(`INSERT INTO users (id, name, email, password, role, is_active)
-      VALUES ('kds-grp-chef', 'Group Chef', 'grpchef@flo.local', ?, 'chef', 1)`).run(
+      VALUES ('kds-grp-chef', 'Group Chef', 'grpchef@gulfpos.local', ?, 'chef', 1)`).run(
       bcrypt.hashSync('Pass123!', 10),
     );
     db.prepare('INSERT INTO categories (id, name, sort_order) VALUES (?, ?, ?)').run(

@@ -8,7 +8,7 @@ Status: review branch only. Not merged to main. Not run on a real Windows PC.
 - Integration credential key protected by the OS secure store. Old plaintext credentials must be re-entered.
 - Tap SmartPOS: simulator only. Live charges are blocked until certified with a real Tap merchant account.
 - Licenses: stricter validation. New keys must be bound to a device fingerprint (pending owner confirmation).
-- Legacy FloCafe cloud sync and telemetry are off.
+- Legacy GULF POS cloud sync and telemetry are off.
 - Separate Administration Center app: license issuing and a local, encrypted customer/subscription/KWD receipt ledger (manual records).
 - New corporate sky-blue and navy interface.
 

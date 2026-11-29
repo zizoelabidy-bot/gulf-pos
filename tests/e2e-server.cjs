@@ -375,9 +375,9 @@ async function stop(exitCode = 0) {
   await startStandaloneServers({
     initializeDatabase: initDatabase,
     prepare: () => {
-      seedUser('e2e-owner', 'owner@flo.local', 'owner');
-      seedUser('e2e-manager', 'manager@flo.local', 'manager');
-      seedUser('e2e-server', 'server@flo.local', 'server');
+      seedUser('e2e-owner', 'owner@gulfpos.local', 'owner');
+      seedUser('e2e-manager', 'manager@gulfpos.local', 'manager');
+      seedUser('e2e-server', 'server@gulfpos.local', 'server');
       seedPosFixture();
     },
     startServer,

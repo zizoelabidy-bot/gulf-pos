@@ -28,10 +28,10 @@ export interface HttpsFront {
   getPort(): number | null;
 }
 
-const HOSTNAME_ALLOWLIST = new Set(['localhost', 'flo.local', '[::1]']);
+const HOSTNAME_ALLOWLIST = new Set(['localhost', 'gulfpos.local', '[::1]']);
 
 /**
- * Accepts only the names the leaf certificate can cover: localhost, flo.local, and private IPv4
+ * Accepts only the names the leaf certificate can cover: localhost, gulfpos.local, and private IPv4
  * literals. Anything else (including attacker-controlled DNS names pointed at this machine) is refused.
  */
 export function isAllowedHostHeader(hostHeader: string | undefined): boolean {

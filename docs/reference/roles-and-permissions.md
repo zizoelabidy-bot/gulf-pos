@@ -1,6 +1,6 @@
 # Roles and permissions
 
-FloCafe has five fixed staff identities: owner, manager, cashier, server, and chef. This page is
+GULF POS has five fixed staff identities: owner, manager, cashier, server, and chef. This page is
 the in-app **permission editor and UI capability matrix**: what each role can reach in the
 interface, and how an owner changes that.
 
@@ -138,7 +138,7 @@ An owner can flip any configurable cell for a role, or for one user, from the in
 | Integrations | Manage cloud account and data controls                     |   ✓   |    —    |    —    |   —    |  —   |
 | System       | Use database tools and backups                             |   ✓   |    —    |    —    |   —    |  —   |
 | System       | Turn Offline mode on or off                                |   ✓   |    —    |    —    |   —    |  —   |
-| System       | Manage mobile access (FloAdmin sync and device pairing)    |   ✓   |    —    |    —    |   —    |  —   |
+| System       | Manage mobile access (cloud service sync and device pairing)    |   ✓   |    —    |    —    |   —    |  —   |
 | Orders       | Use the standalone Server App                              |   ✓   |    ✓    |    —    |   ✓    |  —   |
 | Support      | Contact support and view diagnostics                       |   ✓   |    ✓    |    ✓    |   ✓    |  ✓   |
 

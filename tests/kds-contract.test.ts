@@ -113,7 +113,7 @@ async function main() {
   db.prepare(`INSERT INTO users (id, name, email, password, role, is_active, station_assignments_configured, created_at, updated_at)
     VALUES (?, 'Unrestricted Chef', ?, ?, 'chef', 1, 1, ?, ?)`).run(
     unrestrictedChefId,
-    'kds-contract-unrestricted@flo.local',
+    'kds-contract-unrestricted@gulfpos.local',
     bcrypt.hashSync('testpass123', 10),
     now(),
     now(),
@@ -131,7 +131,7 @@ async function main() {
   db.prepare(`INSERT INTO users (id, name, email, password, role, category_ids, is_active, created_at, updated_at)
     VALUES (?, 'Restricted Chef', ?, ?, 'chef', ?, 1, ?, ?)`).run(
     chefId,
-    'kds-contract-chef@flo.local',
+    'kds-contract-chef@gulfpos.local',
     bcrypt.hashSync('testpass123', 10),
     JSON.stringify(['kds-contract-category']),
     now(),
@@ -155,7 +155,7 @@ async function main() {
   db.prepare(`INSERT INTO users (id, name, email, password, role, is_active, created_at, updated_at)
     VALUES (?, 'Inactive Station Chef', ?, ?, 'chef', 1, ?, ?)`).run(
     inactiveChefId,
-    'kds-contract-inactive@flo.local',
+    'kds-contract-inactive@gulfpos.local',
     bcrypt.hashSync('testpass123', 10),
     now(),
     now(),
@@ -612,7 +612,7 @@ async function main() {
     db.prepare(`INSERT INTO users (id, name, email, password, role, is_active, created_at, updated_at)
       VALUES (?, 'Split Kitchen Chef', ?, ?, 'chef', 1, ?, ?)`).run(
       splitKitchenChefId,
-      'kds-split-kitchen@flo.local',
+      'kds-split-kitchen@gulfpos.local',
       bcrypt.hashSync('testpass123', 10),
       now(),
       now(),
@@ -630,7 +630,7 @@ async function main() {
     db.prepare(`INSERT INTO users (id, name, email, password, role, is_active, created_at, updated_at)
       VALUES (?, 'Split Counter Chef', ?, ?, 'chef', 1, ?, ?)`).run(
       splitCounterChefId,
-      'kds-split-counter@flo.local',
+      'kds-split-counter@gulfpos.local',
       bcrypt.hashSync('testpass123', 10),
       now(),
       now(),

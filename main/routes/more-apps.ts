@@ -18,11 +18,11 @@ const MORE_APPS: AppEntry[] = [];
 
 const REVFLO_APP: AppEntry = {
   id: 'revflo',
-  name: 'RevFlo',
+  name: 'Mobile app',
   tagline: 'See live sales, daily summaries, and reports for your store from your phone.',
   iosUrl: null,
   androidUrl: null,
-  landingUrl: 'https://flopos.com/revflo',
+  landingUrl: 'https://gulfcctv.com/',
 };
 
 async function toAppResponse(app: AppEntry) {

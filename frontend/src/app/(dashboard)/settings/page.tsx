@@ -7152,6 +7152,7 @@ export default function SettingsPage() {
                 {/* RevFlo — consolidated: download/QR + app (pairing) code + paired devices */}
                 <div
                   data-setting-section="revflo-mobile"
+                  hidden
                   className="bg-card rounded-xl border border-border p-6 space-y-5"
                 >
                   <div className="flex items-center gap-2">
@@ -7425,7 +7426,6 @@ export default function SettingsPage() {
                   >
                     {t('printerProfileCredit')}
                   </a>
-                  <p className="text-xs text-muted-foreground" dir="ltr">Open-source notice: GULF POS is built on FloCafe (MIT License). License text: licenses/LICENSE.txt</p>
                 </div>
               </div>
 

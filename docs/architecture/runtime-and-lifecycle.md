@@ -45,7 +45,7 @@ continuing, so a quit during startup unwinds instead of half-starting:
 11. On a non-store build, the auto-updater is configured and a delayed update check runs. Store
     builds report a `store-managed` one-shot status instead.
 
-Nothing restarts FloCafe after a Windows restart: HTTPS, like every other surface, is available only
+Nothing restarts GULF POS after a Windows restart: HTTPS, like every other surface, is available only
 while the app is running.
 
 If `initDatabase()` throws `SchemaVersionMismatchError`, `initialize()` intercepts it before the

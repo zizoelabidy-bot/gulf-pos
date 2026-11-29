@@ -9,12 +9,12 @@ considered and rejected, or what a re-introduction would cost.
 
 ## Context
 
-FloCafe runs on a single computer on a merchant's premises. A café may have no internet
+GULF POS runs on a single computer on a merchant's premises. A café may have no internet
 connection at all, or an intermittent one. Orders, billing, kitchen display, and printing are the
 product; they cannot depend on a remote service being reachable.
 
-At the same time FloCafe has accumulated real integrations with remote systems: Google Drive
-backup, anonymous telemetry, store-attributed diagnostics, WhatsApp receipt delivery, and FloAdmin
+At the same time GULF POS has accumulated real integrations with remote systems: Google Drive
+backup, anonymous telemetry, store-attributed diagnostics, WhatsApp receipt delivery, and cloud service
 cloud sync. Each of these is genuinely useful and none of them is required to take an order.
 
 The tempting failure mode is that a new integration, added for its own sake, ends up on a path

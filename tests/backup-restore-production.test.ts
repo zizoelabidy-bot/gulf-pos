@@ -119,7 +119,7 @@ async function run() {
     db.prepare(`INSERT INTO kitchen_stations (id, name, category_ids, is_active, created_at, updated_at)
       VALUES ('restore-station-current', 'Current Station', '[]', 1, datetime('now'), datetime('now'))`).run();
     db.prepare(`INSERT INTO users (id, name, email, password, role, is_active, created_at, updated_at)
-      VALUES ('restore-station-chef', 'Station Chef', 'restore-station-chef@flo.local', 'test-hash', 'chef', 1, datetime('now'), datetime('now'))`).run();
+      VALUES ('restore-station-chef', 'Station Chef', 'restore-station-chef@gulfpos.local', 'test-hash', 'chef', 1, datetime('now'), datetime('now'))`).run();
     db.prepare(
       "INSERT INTO station_users (user_id, station_id, created_at) VALUES (?, ?, datetime('now'))",
     ).run('restore-station-chef', 'restore-station-current');
@@ -625,7 +625,7 @@ async function run() {
     );
     getDatabase()
       .prepare(`INSERT INTO users (id, name, email, password, role, is_active, created_at, updated_at)
-      VALUES ('restore-current-only-user', 'Current Only', 'restore-current-only@flo.local', 'test-hash', 'chef', 1, datetime('now'), datetime('now'))`)
+      VALUES ('restore-current-only-user', 'Current Only', 'restore-current-only@gulfpos.local', 'test-hash', 'chef', 1, datetime('now'), datetime('now'))`)
       .run();
     const currentOnlyRestore = restoreBackup(enabledKdsBackup, true);
     assert.equal(currentOnlyRestore.success, true, 'restore succeeds with a current-only user');
@@ -704,7 +704,7 @@ async function run() {
     backupOnlyUserDb
       .prepare(`
       INSERT INTO users (id, name, email, password, role, is_active, created_at, updated_at)
-      VALUES ('restore-backup-only-chef', 'Backup Only Chef', 'backup-only-chef@flo.local', 'test-hash', 'chef', 1, datetime('now'), datetime('now'))
+      VALUES ('restore-backup-only-chef', 'Backup Only Chef', 'backup-only-chef@gulfpos.local', 'test-hash', 'chef', 1, datetime('now'), datetime('now'))
     `)
       .run();
     backupOnlyUserDb.close();

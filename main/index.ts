@@ -1273,7 +1273,7 @@ function startMdns(): void {
       name: 'GULF POS',
       type: 'http',
       port: getServerPort(),
-      host: 'flo', // resolves as flo.local on the LAN
+      host: 'gulfpos', // resolves as gulfpos.local on the LAN
       txt: {
         version: app.getVersion(),
         kds: `/kds`,
@@ -1285,16 +1285,16 @@ function startMdns(): void {
     });
     const ip = getLocalIP();
     console.log(
-      `[mDNS] Advertising flo.local:${getServerPort()}  (IP fallback: http://${ip}:${getServerPort()})`,
+      `[mDNS] Advertising gulfpos.local:${getServerPort()}  (IP fallback: http://${ip}:${getServerPort()})`,
     );
     console.log(
-      `[mDNS] KDS available at http://flo.local:${getKdsPort()}  (IP fallback: http://${ip}:${getKdsPort()})`,
+      `[mDNS] KDS available at http://gulfpos.local:${getKdsPort()}  (IP fallback: http://${ip}:${getKdsPort()})`,
     );
     console.log(
-      `[mDNS] Server App available at http://flo.local:${getServerAppPort()}  (IP fallback: http://${ip}:${getServerAppPort()})`,
+      `[mDNS] Server App available at http://gulfpos.local:${getServerAppPort()}  (IP fallback: http://${ip}:${getServerAppPort()})`,
     );
     if (getHttpsPort()) {
-      console.log(`[mDNS] Secure POS available at https://flo.local:${getHttpsPort()}`);
+      console.log(`[mDNS] Secure POS available at https://gulfpos.local:${getHttpsPort()}`);
     }
   } catch (err) {
     console.warn('[mDNS] Could not start Bonjour:', err);
