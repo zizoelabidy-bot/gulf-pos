@@ -5,7 +5,7 @@ import { NETWORK_FAILURE_CLASSES } from '@/lib/transport-failure';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { LifeBuoy } from 'lucide-react';
-import { useTranslations } from 'use-intl';
+import { useLocale, useTranslations } from 'use-intl';
 import { ContactGulfCard } from '@/components/support/ContactGulfCard';
 import type { SupportOperationFailure } from '@/components/support/SupportTicketForm';
 import { DiagnosticsPanel, type LocalFailure } from '@/components/support/DiagnosticsPanel';
@@ -186,6 +186,7 @@ function operationFailureForHelp(failure: LocalFailure): {
 
 export default function SupportPage() {
   const t = useTranslations('support');
+  const locale = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
   // Deep-linkable so a link can open straight into the requested half of the hub.
@@ -270,13 +271,13 @@ export default function SupportPage() {
         </div>
         <div>
           <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{t('subtitle')}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{locale.startsWith('ar') ? 'تواصل مع GULF CCTV أو راجع التشخيص والسجلات.' : 'Contact GULF CCTV, or review diagnostics and logs.'}</p>
         </div>
       </div>
 
       <Tabs value={hub.tab} onValueChange={handleTabChange}>
         <TabsList>
-          <TabsTrigger value={TICKET_TAB}>{t('menuSubmitTicket')}</TabsTrigger>
+          <TabsTrigger value={TICKET_TAB}>{locale.startsWith('ar') ? 'تواصل معنا' : 'Contact us'}</TabsTrigger>
           <TabsTrigger value={DIAGNOSTICS_TAB}>{t('tabDiagnostics')}</TabsTrigger>
         </TabsList>
         {hub.ticketTabSeen && (
