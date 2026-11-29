@@ -9,6 +9,7 @@ import {
   shell,
   powerMonitor,
   nativeTheme,
+  screen,
 } from 'electron';
 import * as path from 'path';
 import * as fs from 'fs';
@@ -104,6 +105,7 @@ import {
   attachChildWindowLifecycleGuards,
   createLocalWindowOpenHandler,
   createMainWindow,
+  fitMainWindowToWorkArea,
   createMainWindowWillNavigateHandler,
   resolveTitleBarMode,
   type TitleBarMode,
@@ -844,6 +846,7 @@ function createWindow(): void {
   }
   const initialIsDark = resolveInitialIsDark(themeMode, nativeTheme.shouldUseDarkColors);
   currentEffectiveIsDark = initialIsDark;
+  const windowFit = fitMainWindowToWorkArea(screen.getPrimaryDisplay().workAreaSize);
   const createdWindow = createMainWindow(
     BrowserWindow,
     path.join(__dirname, 'preload.js'),
@@ -852,11 +855,19 @@ function createWindow(): void {
     resolvedTitleBarMode,
     // Hidden windows are throttled by Chromium; the native E2E harness still
     // needs live timers and WebSocket traffic from a window it never shows.
-    process.env.FLO_E2E_HIDDEN_WINDOW === '1'
-      ? { webPreferences: { backgroundThrottling: false } }
-      : undefined,
+    {
+      ...(({ shouldMaximize: _s, ...fit }) => fit)(windowFit),
+      ...(process.env.FLO_E2E_HIDDEN_WINDOW === '1'
+        ? { webPreferences: { backgroundThrottling: false } }
+        : {}),
+    },
   );
   mainWindow = createdWindow;
+  if (windowFit.shouldMaximize && process.env.FLO_E2E_HIDDEN_WINDOW !== '1') {
+    createdWindow.once('ready-to-show', () => {
+      if (!createdWindow.isDestroyed() && !createdWindow.isMaximized()) createdWindow.maximize();
+    });
+  }
 
   mainWindow.once('ready-to-show', () => {
     // The native E2E harness drives the app through Playwright from a window it

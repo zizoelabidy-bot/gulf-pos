@@ -780,3 +780,14 @@ html.dark::-webkit-scrollbar-thumb:hover,
 }
 .gulf-support-brand { border-block-end: 1px solid var(--border); padding-block-end: .75rem; }
 .gulf-critical-notice { border-inline-start: 4px solid #b91c1c; }
+
+/* Short desktop screens (1366x768, 125-150% display scaling): keep the whole
+ * sidebar menu reachable by shrinking the logo and menu rows. */
+@media (max-height: 820px) {
+  [data-sidebar="header"] .gulf-company-logo { max-inline-size: 8.5rem; margin-inline: auto; }
+  [data-sidebar="menu-button"] { block-size: 2.125rem !important; min-block-size: 0 !important; }
+}
+@media (max-height: 640px) {
+  [data-sidebar="header"] .gulf-company-logo { max-inline-size: 6.5rem; }
+  [data-sidebar="menu-button"] { block-size: 1.875rem !important; min-block-size: 0 !important; font-size: .8125rem; }
+}
