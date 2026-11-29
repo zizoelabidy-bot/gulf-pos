@@ -55,7 +55,7 @@ function basePayload(overrides: Record<string, unknown> = {}): Record<string, un
     max_devices: 1,
     max_branches: 1,
     modules: ['*'],
-    devices: [],
+    devices: [deviceFingerprint(db)],
     ...overrides,
   };
 }
@@ -102,7 +102,7 @@ threw = false;
 try {
   activateLicense(db, signKey(basePayload({ lic_id: 'GL-TEST-2', devices: ['deadbeef'.repeat(4)] })));
 } catch (e: any) {
-  threw = /bound/.test(e.message);
+  threw = /not registered for this computer/.test(e.message);
 }
 assertOrThrow(threw, 'key bound to another device rejected');
 
@@ -115,7 +115,7 @@ assertEqualOrThrow(state.status, 'active', 'device-bound key activates on the ri
 
 // Reject malformed signed claims and keep the previous valid activation.
 for (const overrides of [
-  { max_devices: 0 }, { max_branches: 1.5 }, { devices: ['invalid'] },
+  { max_devices: 0 }, { devices: [] }, { max_devices: 1, devices: [deviceFingerprint(db), 'deadbeef'.repeat(4)] }, { max_branches: 1.5 }, { devices: ['invalid'] },
   { devices: [deviceFingerprint(db), 'deadbeef'.repeat(4)] },
   { modules: [] }, { expires_at: 'invalid-date' }, { expires_at: null },
   { issued_at: new Date(Date.now() + 864e5).toISOString() },

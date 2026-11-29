@@ -11,7 +11,7 @@
  *   issued_at, expires_at: string|null,
  *   max_devices: number, max_branches: number,
  *   modules: string[] ('*' = all),
- *   devices: string[] (device fingerprints this key is bound to, [] = unbound)
+ *   devices: string[] (1..max_devices fingerprints; max_devices is chosen by the issuer per key)
  * }
  *
  * Expiry policy (per product directive): expired licenses never delete or
@@ -151,7 +151,8 @@ export function verifyToken(token: string): LicensePayload {
       payload.modules.some(m => typeof m !== 'string' || !/^(?:\*|[a-z0-9_-]{1,64})$/.test(m))) {
     throw new LicenseError('Invalid license modules');
   }
-  if (!Array.isArray(payload.devices) || payload.devices.length > payload.max_devices ||
+  // Every key must list 1..max_devices device fingerprints; unbound keys are refused.
+  if (!Array.isArray(payload.devices) || payload.devices.length < 1 || payload.devices.length > payload.max_devices ||
       new Set(payload.devices).size !== payload.devices.length ||
       payload.devices.some(d => typeof d !== 'string' || !/^[a-f0-9]{32}$/.test(d))) {
     throw new LicenseError('Invalid license device bindings');
@@ -203,7 +204,7 @@ export function getLicenseState(db: Database.Database): LicenseState {
     let payload: LicensePayload;
     try {
       payload = verifyToken(activation.token);
-      if (payload.devices.length && !payload.devices.includes(fp)) throw new LicenseError('License device mismatch');
+      if (!payload.devices.includes(fp)) throw new LicenseError('License device mismatch');
     } catch {
       return {
         status: 'expired',
@@ -284,10 +285,10 @@ export function getLicenseState(db: Database.Database): LicenseState {
 export function activateLicense(db: Database.Database, token: string): LicenseState {
   const payload = verifyToken(token);
   const fp = deviceFingerprint(db);
-  if (payload.devices.length > 0 && !payload.devices.includes(fp)) {
+  if (!payload.devices.includes(fp)) {
     logEvent(db, 'activate_rejected_device', payload.lic_id, `fingerprint ${fp} not bound`);
     throw new LicenseError(
-      'This license key is bound to different device(s). Issue a transfer key from the GULF CCTV admin app.',
+      'This license key is not registered for this computer. Contact GULF CCTV to add this computer to your key or to receive a replacement key.',
       403,
     );
   }
