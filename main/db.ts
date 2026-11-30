@@ -10673,6 +10673,13 @@ export const MIGRATIONS: { version: number; name: string; up: () => void }[] = [
       `);
     },
   },
+  {
+    version: 133,
+    name: 'add_order_gateway_tax_rate',
+    up: () => {
+      db.exec(`ALTER TABLE order_gateway_config ADD COLUMN tax_rate REAL NOT NULL DEFAULT 0;`);
+    },
+  },
 ];
 
 export function backfillWhatsAppMessageAttempts(

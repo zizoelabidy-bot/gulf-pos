@@ -35,7 +35,7 @@ async function rejects(fn: () => Promise<unknown> | unknown, code: number, label
   resetCounters();
   initDatabase();
   const db = getDatabase();
-  assertEqualOrThrow(MIGRATIONS[MIGRATIONS.length - 1].version, 132, 'migration 132 is last');
+  assertEqualOrThrow(MIGRATIONS[MIGRATIONS.length - 1].version, 133, 'migration 133 is last');
   assertEqualOrThrow(svc.getConfigView().status, 'disabled', 'disabled by default');
 
   // KWD formatting + known-vector hashstring (formula from Tap docs).

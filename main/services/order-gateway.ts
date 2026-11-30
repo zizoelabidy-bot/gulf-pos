@@ -18,14 +18,14 @@ const round3 = (n: number) => Math.round(n * 1000) / 1000;
 interface ConfigRow {
   enabled: number; base_url: string | null; store_id: string | null; token_enc: string | null;
   accepting_orders: number; pickup_enabled: number; delivery_enabled: number;
-  delivery_fee: number; min_order: number; restaurant_name: string | null;
+  delivery_fee: number; tax_rate: number; min_order: number; restaurant_name: string | null;
   last_poll_at: string | null; last_menu_at: string | null; last_error: string | null;
 }
 
 export interface GatewayConfigView {
   enabled: boolean; baseUrl: string; storeId: string; tokenSet: boolean;
   acceptingOrders: boolean; pickupEnabled: boolean; deliveryEnabled: boolean;
-  deliveryFee: number; minOrder: number; restaurantName: string;
+  deliveryFee: number; taxRate: number; minOrder: number; restaurantName: string;
   lastPollAt: string | null; lastMenuAt: string | null; lastError: string | null;
   orderPageUrl: string | null;
 }
@@ -49,7 +49,7 @@ export function getGatewayConfigView(): GatewayConfigView {
   return {
     enabled: !!r.enabled, baseUrl: r.base_url ?? '', storeId: r.store_id ?? '', tokenSet: !!r.token_enc,
     acceptingOrders: !!r.accepting_orders, pickupEnabled: !!r.pickup_enabled, deliveryEnabled: !!r.delivery_enabled,
-    deliveryFee: r.delivery_fee, minOrder: r.min_order, restaurantName: r.restaurant_name ?? '',
+    deliveryFee: r.delivery_fee, taxRate: r.tax_rate ?? 0, minOrder: r.min_order, restaurantName: r.restaurant_name ?? '',
     lastPollAt: r.last_poll_at, lastMenuAt: r.last_menu_at, lastError: r.last_error,
     orderPageUrl: r.base_url && r.store_id ? `${r.base_url}/s/${r.store_id}` : null,
   };
@@ -58,7 +58,7 @@ export function getGatewayConfigView(): GatewayConfigView {
 export interface GatewayConfigInput {
   enabled?: boolean; baseUrl?: string; storeId?: string; token?: string;
   acceptingOrders?: boolean; pickupEnabled?: boolean; deliveryEnabled?: boolean;
-  deliveryFee?: number; minOrder?: number; restaurantName?: string;
+  deliveryFee?: number; taxRate?: number; minOrder?: number; restaurantName?: string;
 }
 
 export function saveGatewayConfig(input: GatewayConfigInput): { ok: boolean; message: string } {
@@ -80,17 +80,18 @@ export function saveGatewayConfig(input: GatewayConfigInput): { ok: boolean; mes
     storeId = s || null;
   }
   const money = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v < 1000 ? round3(v) : d);
+  const rate = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 30 ? Math.round(v * 100) / 100 : d);
   const tokenEnc = input.token ? encryptConfigValue(input.token.trim()) : cur.token_enc;
   const enabled = input.enabled ?? !!cur.enabled;
   if (enabled && (!baseUrl || !storeId || !tokenEnc)) return { ok: false, message: 'Gateway address, store ID and access token are required before enabling.' };
   db.prepare(
     `UPDATE order_gateway_config SET enabled = ?, base_url = ?, store_id = ?, token_enc = ?, accepting_orders = ?,
-       pickup_enabled = ?, delivery_enabled = ?, delivery_fee = ?, min_order = ?, restaurant_name = ?,
+       pickup_enabled = ?, delivery_enabled = ?, delivery_fee = ?, tax_rate = ?, min_order = ?, restaurant_name = ?,
        last_error = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = 1`
   ).run(
     enabled ? 1 : 0, baseUrl, storeId, tokenEnc, (input.acceptingOrders ?? !!cur.accepting_orders) ? 1 : 0,
     (input.pickupEnabled ?? !!cur.pickup_enabled) ? 1 : 0, (input.deliveryEnabled ?? !!cur.delivery_enabled) ? 1 : 0,
-    money(input.deliveryFee, cur.delivery_fee), money(input.minOrder, cur.min_order),
+    money(input.deliveryFee, cur.delivery_fee), rate(input.taxRate, cur.tax_rate ?? 0), money(input.minOrder, cur.min_order),
     input.restaurantName !== undefined ? input.restaurantName.trim().slice(0, 80) || null : cur.restaurant_name,
   );
   return { ok: true, message: 'Saved' };
@@ -189,7 +190,10 @@ export function ingestWebOrder(w: WebOrder): { ok: boolean; duplicate?: boolean;
     const delivery = w.mode === 'delivery';
     const fee = delivery ? round3(r.delivery_fee) : 0;
     const subtotal = round3(items.reduce((a, i) => a + round3(i.price * i.qty), 0));
-    const total = round3(subtotal + fee);
+    // Kuwait has no VAT or sales tax (2026); the per-store rate defaults to 0. Tax is added on top of item prices, not on the delivery fee.
+    const taxRate = r.tax_rate ?? 0;
+    const tax = round3(subtotal * taxRate / 100);
+    const total = round3(subtotal + tax + fee);
     const cust = w.customer || { name: '', phone: '', address: null };
     const note = [
       'WEBSITE ORDER (cash)', delivery ? 'Delivery' : 'Pickup',
@@ -200,16 +204,16 @@ export function ingestWebOrder(w: WebOrder): { ok: boolean; duplicate?: boolean;
     const orderNumber = generateOrderNumber();
     const info = db.prepare(
       `INSERT INTO orders (order_number, type, status, special_instructions, subtotal, tax_amount, total, online_platform, external_order_id)
-       VALUES (?, 'online', 'pending', ?, ?, 0, ?, ?, ?)`
-    ).run(orderNumber, note, subtotal, total, GATEWAY_PLATFORM, w.ref);
+       VALUES (?, 'online', 'pending', ?, ?, ?, ?, ?, ?)`
+    ).run(orderNumber, note, subtotal, tax, total, GATEWAY_PLATFORM, w.ref);
     const orderId = Number(info.lastInsertRowid);
     const ins = db.prepare(
       `INSERT INTO order_items (order_id, product_id, product_name, unit_price, quantity, subtotal, tax_amount, total, status)
-       VALUES (?, ?, ?, ?, ?, ?, 0, ?, 'pending')`
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending')`
     );
-    for (const i of items) { const t = round3(i.price * i.qty); ins.run(orderId, i.id, i.name, i.price, i.qty, t, t); }
-    if (fee > 0) ins.run(orderId, 'fee:delivery', 'Delivery fee', fee, 1, fee, fee);
-    logEvent(GATEWAY_PLATFORM, 'order_received', w.ref, `POS order ${orderNumber}, ${items.length} lines, total ${total} KWD, cash`);
+    for (const i of items) { const t = round3(i.price * i.qty); const it = round3(t * taxRate / 100); ins.run(orderId, i.id, i.name, i.price, i.qty, t, it, round3(t + it)); }
+    if (fee > 0) ins.run(orderId, 'fee:delivery', 'Delivery fee', fee, 1, fee, 0, fee);
+    logEvent(GATEWAY_PLATFORM, 'order_received', w.ref, `POS order ${orderNumber}, ${items.length} lines, total ${total} KWD (tax ${tax}), cash`);
     return { ok: true, orderNumber };
   }).immediate();
 }

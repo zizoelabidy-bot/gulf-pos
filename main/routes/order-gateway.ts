@@ -23,6 +23,7 @@ router.put('/order-gateway', requirePermission('settings.manage'), (req: Request
     pickupEnabled: typeof b.pickupEnabled === 'boolean' ? b.pickupEnabled : undefined,
     deliveryEnabled: typeof b.deliveryEnabled === 'boolean' ? b.deliveryEnabled : undefined,
     deliveryFee: typeof b.deliveryFee === 'number' ? b.deliveryFee : undefined,
+    taxRate: typeof b.taxRate === 'number' ? b.taxRate : undefined,
     minOrder: typeof b.minOrder === 'number' ? b.minOrder : undefined,
     restaurantName: typeof b.restaurantName === 'string' ? b.restaurantName : undefined,
   });

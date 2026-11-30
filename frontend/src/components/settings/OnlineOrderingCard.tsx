@@ -25,6 +25,7 @@ const dict = {
     delivery: 'Delivery',
     deliveryFee: 'Delivery fee',
     minOrder: 'Minimum delivery order',
+    taxRate: 'Tax rate on website orders (%)',
     save: 'Save',
     test: 'Test connection',
     publish: 'Publish menu now',
@@ -36,7 +37,7 @@ const dict = {
     lastPoll: 'Last check',
     lastMenu: 'Menu published',
     never: 'never',
-    cashNote: 'Website orders are paid in cash on pickup or delivery. Tax is not added to website orders yet: prices are the menu prices.',
+    cashNote: 'Website orders are paid in cash on pickup or delivery. No VAT or sales tax applies in Kuwait, so the tax rate is 0 unless you change it.',
     needsSetup: 'Ask GULF CCTV for your relay address, store ID and access token.',
   },
   ar: {
@@ -53,6 +54,7 @@ const dict = {
     delivery: 'توصيل',
     deliveryFee: 'رسوم التوصيل',
     minOrder: 'الحد الأدنى لطلب التوصيل',
+    taxRate: 'نسبة الضريبة على طلبات الموقع (%)',
     save: 'حفظ',
     test: 'اختبار الاتصال',
     publish: 'نشر القائمة الآن',
@@ -64,7 +66,7 @@ const dict = {
     lastPoll: 'آخر فحص',
     lastMenu: 'آخر نشر للقائمة',
     never: 'لم يحدث',
-    cashNote: 'طلبات الموقع تُدفع نقداً عند الاستلام أو التوصيل. لا تُضاف الضريبة لطلبات الموقع حالياً: الأسعار هي أسعار القائمة.',
+    cashNote: 'طلبات الموقع تُدفع نقداً عند الاستلام أو التوصيل. لا توجد ضريبة قيمة مضافة أو مبيعات في الكويت، لذا النسبة 0 ما لم تغيّرها.',
     needsSetup: 'اطلب من GULF CCTV عنوان الوسيط ومعرّف المتجر ورمز الوصول.',
   },
 } as const;
@@ -72,7 +74,7 @@ type K = keyof (typeof dict)['en'];
 
 interface View {
   enabled: boolean; baseUrl: string; storeId: string; tokenSet: boolean; acceptingOrders: boolean;
-  pickupEnabled: boolean; deliveryEnabled: boolean; deliveryFee: number; minOrder: number; restaurantName: string;
+  pickupEnabled: boolean; deliveryEnabled: boolean; deliveryFee: number; taxRate: number; minOrder: number; restaurantName: string;
   lastPollAt: string | null; lastMenuAt: string | null; lastError: string | null; orderPageUrl: string | null;
 }
 
@@ -99,7 +101,7 @@ export function OnlineOrderingCard({ isAdmin = true }: { isAdmin?: boolean }) {
       await api.put('/integrations/order-gateway', {
         enabled: v.enabled, baseUrl: v.baseUrl, storeId: v.storeId, ...(token ? { token } : {}),
         acceptingOrders: v.acceptingOrders, pickupEnabled: v.pickupEnabled, deliveryEnabled: v.deliveryEnabled,
-        deliveryFee: Number(v.deliveryFee) || 0, minOrder: Number(v.minOrder) || 0, restaurantName: v.restaurantName,
+        deliveryFee: Number(v.deliveryFee) || 0, taxRate: Number(v.taxRate) || 0, minOrder: Number(v.minOrder) || 0, restaurantName: v.restaurantName,
       });
       setToken(''); toast.success(t('saved')); await load();
     } catch (e) { toast.error(errMsg(e)); } finally { setBusy(null); }
@@ -131,6 +133,9 @@ export function OnlineOrderingCard({ isAdmin = true }: { isAdmin?: boolean }) {
         <div className="flex items-center gap-2"><Toggle value={v.acceptingOrders} onChange={(x) => set({ acceptingOrders: x })} label={t('accepting')} disabled={!isAdmin} /><span className="text-sm">{t('accepting')}</span></div>
         <div className="flex items-center gap-2"><Toggle value={v.pickupEnabled} onChange={(x) => set({ pickupEnabled: x })} label={t('pickup')} disabled={!isAdmin} /><span className="text-sm">{t('pickup')}</span></div>
         <div className="flex items-center gap-2"><Toggle value={v.deliveryEnabled} onChange={(x) => set({ deliveryEnabled: x })} label={t('delivery')} disabled={!isAdmin} /><span className="text-sm">{t('delivery')}</span></div>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="space-y-1 text-sm"><span>{t('taxRate')}</span><input className={input} type="number" step="0.01" min="0" max="30" value={v.taxRate} disabled={!isAdmin} onChange={(e) => set({ taxRate: Number(e.target.value) })} /></label>
       </div>
       {v.deliveryEnabled && (
         <div className="grid gap-3 sm:grid-cols-2">

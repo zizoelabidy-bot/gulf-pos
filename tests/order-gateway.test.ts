@@ -31,7 +31,7 @@ resetCounters();
 initDatabase();
 const db = getDatabase();
 db.exec("INSERT OR IGNORE INTO settings (key, value) VALUES ('country', 'KW'), ('currency', 'KWD')");
-assertEqualOrThrow(MIGRATIONS[MIGRATIONS.length - 1].version, 132, 'migration 132 is last');
+assertEqualOrThrow(MIGRATIONS[MIGRATIONS.length - 1].version, 133, 'migration 133 is last');
 db.exec(`INSERT INTO categories (id, name, sort_order) VALUES ('c1', 'Coffee', 1), ('c2', 'مخبوزات', 2)`);
 db.exec(`INSERT INTO products (id, category_id, name, price, sort_order) VALUES
   ('p1','c1','Latte',1.25,1), ('p2','c1','Spanish Latte',1.5,2), ('p3','c2','Croissant',0.9,1)`);
@@ -95,6 +95,16 @@ gw.__setFetchForTests(async (url: string, init: any) => {
   assertEqualOrThrow(o2.total, 3.9, 'delivery fee added from POS config');
   const feeLine = db.prepare("SELECT * FROM order_items WHERE order_id = ? AND product_id = 'fee:delivery'").get(o2.id);
   assertEqualOrThrow(feeLine.total, 0.5, 'delivery fee line');
+  assertEqualOrThrow(o1.tax_amount, 0, 'default tax rate is 0 (no VAT in Kuwait)');
+  assertOrThrow(gw.saveGatewayConfig({ taxRate: 5 }).ok, 'tax rate saves');
+  assertEqualOrThrow(gw.getGatewayConfigView().taxRate, 5, 'tax rate stored');
+  gw.saveGatewayConfig({ taxRate: 999 });
+  assertEqualOrThrow(gw.getGatewayConfigView().taxRate, 5, 'out of range tax rate ignored');
+  assertOrThrow(gw.ingestWebOrder(web('WTAX001', { mode: 'delivery' })).ok, 'order with tax');
+  const ot = db.prepare("SELECT * FROM orders WHERE external_order_id = 'WTAX001'").get();
+  assertEqualOrThrow(ot.tax_amount, 0.17, 'tax is 5% of items (3.400), not of the fee');
+  assertEqualOrThrow(ot.total, 4.07, 'items + tax + delivery fee');
+  gw.saveGatewayConfig({ taxRate: 0 });
   assertEqualOrThrow(db.prepare("SELECT COUNT(*) AS c FROM orders WHERE external_order_id IN ('WBAD789','WBAD790')").get().c, 0, 'unknown product / bad qty make no order');
   const kinds = agg.listEvents(50).map((e: any) => e.kind);
   assertOrThrow(kinds.includes('order_rejected') && kinds.includes('order_received'), 'events logged');
