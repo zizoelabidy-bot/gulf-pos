@@ -10642,6 +10642,37 @@ export const MIGRATIONS: { version: number; name: string; up: () => void }[] = [
       `);
     },
   },
+  {
+    version: 132,
+    name: 'add_order_gateway',
+    up: () => {
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS order_gateway_config (
+          id INTEGER PRIMARY KEY CHECK (id = 1),
+          enabled INTEGER NOT NULL DEFAULT 0,
+          base_url TEXT,
+          store_id TEXT,
+          token_enc TEXT,
+          accepting_orders INTEGER NOT NULL DEFAULT 1,
+          pickup_enabled INTEGER NOT NULL DEFAULT 1,
+          delivery_enabled INTEGER NOT NULL DEFAULT 0,
+          delivery_fee REAL NOT NULL DEFAULT 0,
+          min_order REAL NOT NULL DEFAULT 0,
+          restaurant_name TEXT,
+          last_poll_at TEXT,
+          last_menu_at TEXT,
+          last_error TEXT,
+          updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+        INSERT OR IGNORE INTO order_gateway_config (id) VALUES (1);
+        CREATE TABLE IF NOT EXISTS order_gateway_status_sent (
+          ref TEXT PRIMARY KEY,
+          status TEXT NOT NULL,
+          sent_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+      `);
+    },
+  },
 ];
 
 export function backfillWhatsAppMessageAttempts(

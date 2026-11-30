@@ -6,6 +6,7 @@ import { Plug, Loader2, RefreshCw, Trash2, Plus, ExternalLink, Wifi, WifiOff } f
 import { Button } from '@/components/ui/button';
 import { SettingsTabShell } from '@/components/settings/SettingsTabShell';
 import { Toggle } from '@/components/settings/Toggle';
+import { OnlineOrderingCard } from '@/components/settings/OnlineOrderingCard';
 import api from '@/lib/api';
 import { isAxiosError } from 'axios';
 import toast from 'react-hot-toast';
@@ -278,6 +279,8 @@ export function AggregatorIntegrationsTab({ isAdmin = true }: { isAdmin?: boolea
   return (
     <SettingsTabShell title={t('title')} maxWidth="wide">
       <p className="text-sm text-muted-foreground">{t('description')}</p>
+
+      <OnlineOrderingCard isAdmin={isAdmin} />
 
       {platforms.map((p) => {
         const d = drafts[p.platform];

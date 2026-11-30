@@ -42,6 +42,7 @@ import {
 } from './update-channel';
 import { computeTaxPackUpdates, fetchRemoteTaxPackCatalog } from './tax-packs/catalog';
 import { startLicenseMaintenance } from './services/licensing';
+import { startOrderGateway } from './services/order-gateway';
 import { startServer, stopServer, getLocalIP, isServerRunning, getServerPort } from './server';
 import { cloudSync } from './services/cloud-sync';
 import { isOfflineMode, onOfflineModeEnabled } from './services/offline-mode';
@@ -1630,10 +1631,11 @@ async function initialize(): Promise<void> {
       }
       await showStatus('services');
 
-      console.log('[Flo] Starting local server...');
+      console.log('[GULF POS] Starting local server...');
       await startServer();
       if (isShutdownRequested()) return;
       startLicenseMaintenance(getDatabase);
+      startOrderGateway();
 
       cloudSync.start();
       telemetry.start();
@@ -1641,21 +1643,21 @@ async function initialize(): Promise<void> {
       googleDrive.start();
       localBackup.start();
 
-      console.log('[Flo] Starting KDS server on port 3002...');
+      console.log('[GULF POS] Starting KDS server on port 3002...');
       await startKdsServer();
       if (isShutdownRequested()) return;
 
-      console.log('[Flo] Starting Server App on port 3003...');
+      console.log('[GULF POS] Starting Server App on port 3003...');
       await startServerApp();
       if (isShutdownRequested()) return;
 
       // Native E2E owns an offline fixture; optional LAN discovery must not
       // contend with a developer session or keep the test process alive.
       if (process.env.FLO_E2E_SKIP_OPTIONAL_NETWORK !== '1') {
-        console.log('[Flo] Starting Secure Network (HTTPS)...');
+        console.log('[GULF POS] Starting Secure Network (HTTPS)...');
         await startSecureNetwork(republishMdns);
         if (isShutdownRequested()) return;
-        console.log('[Flo] Starting mDNS advertisement...');
+        console.log('[GULF POS] Starting mDNS advertisement...');
         startMdns();
       }
 
