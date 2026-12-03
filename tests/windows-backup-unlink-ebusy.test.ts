@@ -249,9 +249,9 @@ async function runTests() {
       // keyed by the JWT's userId — the token alone is not authoritative.
       getDatabase().prepare(
         `INSERT OR IGNORE INTO users (id, name, email, password, role, is_active, created_at, updated_at)
-         VALUES ('owner-1', 'Owner', 'owner@flo.local', 'unused', 'owner', 1, ?, ?)`
+         VALUES ('owner-1', 'Owner', 'owner@gulfpos.local', 'unused', 'owner', 1, ?, ?)`
       ).run(now(), now());
-      const ownerToken = jwt.sign({ userId: 'owner-1', email: 'owner@flo.local', role: 'owner' }, getJWTSecret(), { expiresIn: '1h' });
+      const ownerToken = jwt.sign({ userId: 'owner-1', email: 'owner@gulfpos.local', role: 'owner' }, getJWTSecret(), { expiresIn: '1h' });
       app.use((req: any, res: any, next: any) => {
         const auth = req.headers.authorization;
         if (auth?.startsWith('Bearer ')) {

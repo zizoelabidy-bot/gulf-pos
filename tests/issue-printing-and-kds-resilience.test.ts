@@ -262,7 +262,7 @@ async function testKdsZombieEvictionAndCloseGuard(): Promise<void> {
   db.prepare(
     `INSERT INTO users (id, name, email, password, role, is_active, created_at, updated_at)
      VALUES (?, ?, ?, ?, 'chef', 1, ?, ?)`,
-  ).run('kds-r4-chef', 'R4 Chef', 'kds-r4@flo.local', bcrypt.hashSync('Pass123!', 10), now(), now());
+  ).run('kds-r4-chef', 'R4 Chef', 'kds-r4@gulfpos.local', bcrypt.hashSync('Pass123!', 10), now(), now());
 
   const token = jwt.sign({ userId: 'kds-r4-chef', role: 'chef', jti: 'kds-r4-1' }, getJWTSecret(), { expiresIn: '1h' });
 

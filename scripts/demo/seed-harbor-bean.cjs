@@ -148,9 +148,9 @@ function seedHarborBean(db) {
     ['user-chef', 'Leo Hayes', 'chef@harborbean.local', 'chef', '4444'],
     ['user-server', 'Maya Lin', 'server@harborbean.local', 'server', '5555'],
     // Also include e2e fallback accounts for test compatibility
-    ['e2e-owner', 'E2E Owner', 'owner@flo.local', 'owner', '1111'],
-    ['e2e-manager', 'E2E Manager', 'manager@flo.local', 'manager', '2222'],
-    ['e2e-server', 'E2E Server', 'server@flo.local', 'server', '5555'],
+    ['e2e-owner', 'E2E Owner', 'owner@gulfpos.local', 'owner', '1111'],
+    ['e2e-manager', 'E2E Manager', 'manager@gulfpos.local', 'manager', '2222'],
+    ['e2e-server', 'E2E Server', 'server@gulfpos.local', 'server', '5555'],
   ];
 
   for (const [id, name, email, role, pin] of users) {

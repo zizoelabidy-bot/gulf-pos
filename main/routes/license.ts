@@ -2,8 +2,8 @@ import { Router, Request, Response } from 'express';
 import { getDatabase } from '../db';
 import { requirePermission } from '../services/authorization';
 import {
-  activateLicense,
-  deactivateLicense,
+  activateLicenseOnline,
+  deactivateLicenseOnline,
   getLicenseState,
   LicenseError,
 } from '../services/licensing';
@@ -26,11 +26,11 @@ licenseRoutes.get('/status', requirePermission('settings.view'), (_req: Request,
   }
 });
 
-licenseRoutes.post('/activate', requirePermission('settings.manage'), (req: Request, res: Response) => {
+licenseRoutes.post('/activate', requirePermission('settings.manage'), async (req: Request, res: Response) => {
   try {
     const key = typeof req.body?.key === 'string' ? req.body.key : '';
     if (!key.trim()) return res.status(400).json({ error: 'License key required' });
-    res.json(activateLicense(getDatabase(), key));
+    res.json(await activateLicenseOnline(getDatabase(), key));
   } catch (error) {
     sendError(res, error);
   }
@@ -39,9 +39,9 @@ licenseRoutes.post('/activate', requirePermission('settings.manage'), (req: Requ
 licenseRoutes.post(
   '/deactivate',
   requirePermission('settings.manage'),
-  (_req: Request, res: Response) => {
+  async (_req: Request, res: Response) => {
     try {
-      res.json(deactivateLicense(getDatabase()));
+      res.json(await deactivateLicenseOnline(getDatabase()));
     } catch (error) {
       sendError(res, error);
     }

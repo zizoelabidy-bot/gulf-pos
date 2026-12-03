@@ -1,0 +1,8 @@
+name = "gulfpos-orders"
+main = "src/worker.mjs"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gulfpos-orders"
+database_id = "bb778890-a033-4105-89f8-e05a2f58927f"

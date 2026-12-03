@@ -39,8 +39,8 @@ async function run() {
     'KDS standalone host should be whitelisted',
   );
   assertEqual(
-    buildCspHeader(makeReq('flo.local:3003')),
-    expectedFor("'self' http://flo.local:3003 ws://flo.local:3003 wss://flo.local:3003"),
+    buildCspHeader(makeReq('gulfpos.local:3003')),
+    expectedFor("'self' http://gulfpos.local:3003 ws://gulfpos.local:3003 wss://gulfpos.local:3003"),
     'mDNS host should be whitelisted',
   );
 

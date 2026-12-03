@@ -9,6 +9,7 @@ import {
   shell,
   powerMonitor,
   nativeTheme,
+  screen,
 } from 'electron';
 import * as path from 'path';
 import * as fs from 'fs';
@@ -40,6 +41,8 @@ import {
   resolveUpdateChannel,
 } from './update-channel';
 import { computeTaxPackUpdates, fetchRemoteTaxPackCatalog } from './tax-packs/catalog';
+import { startLicenseMaintenance } from './services/licensing';
+import { startOrderGateway } from './services/order-gateway';
 import { startServer, stopServer, getLocalIP, isServerRunning, getServerPort } from './server';
 import { cloudSync } from './services/cloud-sync';
 import { isOfflineMode, onOfflineModeEnabled } from './services/offline-mode';
@@ -104,6 +107,7 @@ import {
   attachChildWindowLifecycleGuards,
   createLocalWindowOpenHandler,
   createMainWindow,
+  fitMainWindowToWorkArea,
   createMainWindowWillNavigateHandler,
   resolveTitleBarMode,
   type TitleBarMode,
@@ -695,14 +699,14 @@ async function showRuntimeStuckDialog(reason: string): Promise<void> {
       `URL: ${lastWindowLoadFailure.validatedURL ?? `http://localhost:${getServerPort()}`}`,
     );
   }
-  detailLines.push(`Platform: ${process.platform} | Flo: ${app.getVersion()}`);
+  detailLines.push(`Platform: ${process.platform} | GULF POS: ${app.getVersion()}`);
 
   const { response } = await dialog.showMessageBox({
     type: 'error',
-    title: 'Flo needs to restart',
+    title: 'GULF POS needs to restart',
     message:
-      'Flo could not recover automatically. This usually means another program ' +
-      '(antivirus, firewall, or a leftover Flo process) is blocking its local server.\n\n' +
+      'GULF POS could not recover automatically. This usually means another program ' +
+      '(antivirus, firewall, or a leftover GULF POS process) is blocking its local server.\n\n' +
       'Please quit and reopen the app. If this keeps happening, sending a diagnostic ' +
       'report helps us fix it — it contains no order, customer, or business data.',
     detail: detailLines.join('\n'),
@@ -721,7 +725,7 @@ async function showRuntimeStuckDialog(reason: string): Promise<void> {
 
   await dialog.showMessageBox({
     type: 'info',
-    title: 'Flo',
+    title: 'GULF POS',
     message:
       'Diagnostic captured. If sharing is enabled and this device is online, it will be sent automatically.',
     buttons: ['Quit'],
@@ -844,6 +848,7 @@ function createWindow(): void {
   }
   const initialIsDark = resolveInitialIsDark(themeMode, nativeTheme.shouldUseDarkColors);
   currentEffectiveIsDark = initialIsDark;
+  const windowFit = fitMainWindowToWorkArea(screen.getPrimaryDisplay().workAreaSize);
   const createdWindow = createMainWindow(
     BrowserWindow,
     path.join(__dirname, 'preload.js'),
@@ -852,11 +857,19 @@ function createWindow(): void {
     resolvedTitleBarMode,
     // Hidden windows are throttled by Chromium; the native E2E harness still
     // needs live timers and WebSocket traffic from a window it never shows.
-    process.env.FLO_E2E_HIDDEN_WINDOW === '1'
-      ? { webPreferences: { backgroundThrottling: false } }
-      : undefined,
+    {
+      ...(({ shouldMaximize: _s, ...fit }) => fit)(windowFit),
+      ...(process.env.FLO_E2E_HIDDEN_WINDOW === '1'
+        ? { webPreferences: { backgroundThrottling: false } }
+        : {}),
+    },
   );
   mainWindow = createdWindow;
+  if (windowFit.shouldMaximize && process.env.FLO_E2E_HIDDEN_WINDOW !== '1') {
+    createdWindow.once('ready-to-show', () => {
+      if (!createdWindow.isDestroyed() && !createdWindow.isMaximized()) createdWindow.maximize();
+    });
+  }
 
   mainWindow.once('ready-to-show', () => {
     // The native E2E harness drives the app through Playwright from a window it
@@ -991,8 +1004,8 @@ function createWindow(): void {
       dialog
         .showMessageBox({
           type: 'error',
-          title: 'App Crashed',
-          message: 'The app crashed and will restart.',
+          title: 'GULF POS — Application error',
+          message: 'GULF POS encountered an error and will restart.',
           detail: `Reason: ${details.reason}`,
           buttons: ['OK'],
         })
@@ -1226,7 +1239,7 @@ function createTray(): void {
 
     const contextMenu = Menu.buildFromTemplate([
       {
-        label: 'Open Flo',
+        label: 'Open GULF POS',
         click: () => {
           showMainWindow();
         },
@@ -1241,7 +1254,7 @@ function createTray(): void {
       },
     ]);
 
-    tray.setToolTip('Flo');
+    tray.setToolTip('GULF POS');
     tray.setContextMenu(contextMenu);
     tray.on('double-click', () => {
       showMainWindow();
@@ -1270,10 +1283,10 @@ function startMdns(): void {
   try {
     bonjour = new Bonjour();
     bonjour.publish({
-      name: 'Flo',
+      name: 'GULF POS',
       type: 'http',
       port: getServerPort(),
-      host: 'flo', // resolves as flo.local on the LAN
+      host: 'gulfpos', // resolves as gulfpos.local on the LAN
       txt: {
         version: app.getVersion(),
         kds: `/kds`,
@@ -1285,16 +1298,16 @@ function startMdns(): void {
     });
     const ip = getLocalIP();
     console.log(
-      `[mDNS] Advertising flo.local:${getServerPort()}  (IP fallback: http://${ip}:${getServerPort()})`,
+      `[mDNS] Advertising gulfpos.local:${getServerPort()}  (IP fallback: http://${ip}:${getServerPort()})`,
     );
     console.log(
-      `[mDNS] KDS available at http://flo.local:${getKdsPort()}  (IP fallback: http://${ip}:${getKdsPort()})`,
+      `[mDNS] KDS available at http://gulfpos.local:${getKdsPort()}  (IP fallback: http://${ip}:${getKdsPort()})`,
     );
     console.log(
-      `[mDNS] Server App available at http://flo.local:${getServerAppPort()}  (IP fallback: http://${ip}:${getServerAppPort()})`,
+      `[mDNS] Server App available at http://gulfpos.local:${getServerAppPort()}  (IP fallback: http://${ip}:${getServerAppPort()})`,
     );
     if (getHttpsPort()) {
-      console.log(`[mDNS] Secure POS available at https://flo.local:${getHttpsPort()}`);
+      console.log(`[mDNS] Secure POS available at https://gulfpos.local:${getHttpsPort()}`);
     }
   } catch (err) {
     console.warn('[mDNS] Could not start Bonjour:', err);
@@ -1534,7 +1547,7 @@ function createMenu(): void {
       label: 'Help',
       submenu: [
         ...(process.platform !== 'darwin'
-          ? [{ label: 'About Flo', click: () => showAbout() }]
+          ? [{ label: 'About GULF POS', click: () => showAbout() }]
           : []),
         ...(isStoreBuild ? [] : [{ label: 'Check for Updates', click: () => checkForUpdates() }]),
         {
@@ -1573,22 +1586,22 @@ function showAbout(): void {
   const serverAppPort = getServerAppPort();
   dialog.showMessageBox({
     type: 'info',
-    title: 'About Flo',
+    title: 'About GULF POS',
     message: 'GULF POS',
     detail: [
       `Version: ${app.getVersion()}`,
       `Electron: ${process.versions.electron}`,
       `Node: ${process.versions.node}`,
       '',
-      'A self-hosted, offline-first Point of Sale system.',
+      'GULF CCTV — Smart System Solutions',
+      'Restaurant Management System',
       'Your data stays yours.',
       '',
-      `POS URL: http://flo.local:${getServerPort()}`,
-      `KDS URL: http://flo.local:${kdsPort}`,
-      `Server App URL: http://flo.local:${serverAppPort}`,
+      `POS URL: http://${ip}:${getServerPort()}`,
+      `KDS URL: http://${ip}:${kdsPort}`,
+      `Server App URL: http://${ip}:${serverAppPort}`,
       '',
-      `KDS IP fallback: http://${ip}:${kdsPort}`,
-      `Server App IP fallback: http://${ip}:${serverAppPort}`,
+      'Legal notices: licenses/LICENSE.txt (installation resources)',
     ].join('\n'),
   });
 }
@@ -1618,9 +1631,11 @@ async function initialize(): Promise<void> {
       }
       await showStatus('services');
 
-      console.log('[Flo] Starting local server...');
+      console.log('[GULF POS] Starting local server...');
       await startServer();
       if (isShutdownRequested()) return;
+      startLicenseMaintenance(getDatabase);
+      startOrderGateway();
 
       cloudSync.start();
       telemetry.start();
@@ -1628,21 +1643,21 @@ async function initialize(): Promise<void> {
       googleDrive.start();
       localBackup.start();
 
-      console.log('[Flo] Starting KDS server on port 3002...');
+      console.log('[GULF POS] Starting KDS server on port 3002...');
       await startKdsServer();
       if (isShutdownRequested()) return;
 
-      console.log('[Flo] Starting Server App on port 3003...');
+      console.log('[GULF POS] Starting Server App on port 3003...');
       await startServerApp();
       if (isShutdownRequested()) return;
 
       // Native E2E owns an offline fixture; optional LAN discovery must not
       // contend with a developer session or keep the test process alive.
       if (process.env.FLO_E2E_SKIP_OPTIONAL_NETWORK !== '1') {
-        console.log('[Flo] Starting Secure Network (HTTPS)...');
+        console.log('[GULF POS] Starting Secure Network (HTTPS)...');
         await startSecureNetwork(republishMdns);
         if (isShutdownRequested()) return;
-        console.log('[Flo] Starting mDNS advertisement...');
+        console.log('[GULF POS] Starting mDNS advertisement...');
         startMdns();
       }
 
@@ -1830,7 +1845,7 @@ async function initialize(): Promise<void> {
         return;
       }
       try {
-        dialog.showErrorBox('Initialization Error', `Failed to start Flo: ${fatalStartupError}`);
+        dialog.showErrorBox('Initialization Error', `Failed to start GULF POS: ${fatalStartupError}`);
       } catch (dialogError) {
         console.error('[Flo] Failed to display initialization error dialog:', dialogError);
       }

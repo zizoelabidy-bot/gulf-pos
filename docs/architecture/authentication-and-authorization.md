@@ -1,6 +1,6 @@
 # Authentication and authorization
 
-FloCafe authorizes in the backend. The renderer renders, and never decides. This page describes the
+GULF POS authorizes in the backend. The renderer renders, and never decides. This page describes the
 authentication lifecycle, the shape of the authorization surface, the configurable permission
 layer, and the boundaries the product deliberately leaves open.
 
@@ -11,7 +11,7 @@ that constrain authorization, see
 
 ## Roles
 
-FloCafe has five fixed staff identities, declared in
+GULF POS has five fixed staff identities, declared in
 [`shared/role-permissions.ts`](../../shared/role-permissions.ts): `owner`, `manager`, `cashier`,
 `server`, and `chef`. The identity a request acts under is read from the `users.role` column at
 request time, not from the token, and there is no role editor — an install cannot add a sixth
@@ -285,24 +285,24 @@ both ending in the same write (`applyOwnerRecovery` in
 
 - **Master PIN:** `POST /api/auth/recover-password` with the owner email, the Master PIN, and the
   new password. Works offline.
-- **FloAdmin email approval:** available when cloud account services are on, the cloud server URL
-  is the official FloAdmin endpoint in both SQLite and active runtime state, and an active owner
+- **cloud service email approval:** available when cloud account services are on, the cloud server URL
+  is the official cloud service endpoint in both SQLite and active runtime state, and an active owner
   account matches the registered owner email (`cloudSync.isEmailRecoveryAvailable()`, advertised as
   `cloudRecoveryAvailable` by `GET /api/auth/setup/status`). Updating an active owner's email in
   staff management keeps `settings.email` in sync. Structured database imports preserve and resync
   `settings.email` from the active owner account; full backup restore is authoritative and instead
-  applies the backed-up owner and settings state. If FloAdmin has not verified that
+  applies the backed-up owner and settings state. If cloud service has not verified that
   email, the request first sends the verification email (`step: 'verify_email'`) and the recover
   page polls `GET /api/auth/recover-password/cloud/verification`; once verified it requests the
-  reset automatically. FloAdmin then emails the registered owner a link, the POS polls the
+  reset automatically. cloud service then emails the registered owner a link, the POS polls the
   approval status, and after approval the owner chooses the new password on the POS.
   `POST /api/auth/recover-password/cloud/complete` resolves the active owner whose email matches the
-  registered cloud email, redeems the single-use grant with FloAdmin, and only then writes the
-  password. The password is never sent to FloAdmin. Recovery requests are pinned to the trusted
-  FloAdmin server URL and signed with the install's `api_key` like every other `/api/pos/*` call.
+  registered cloud email, redeems the single-use grant with cloud service, and only then writes the
+  password. The password is never sent to cloud service. Recovery requests are pinned to the trusted
+  cloud service server URL and signed with the install's `api_key` like every other `/api/pos/*` call.
 
 If the owner email matches no active owner, nothing is redeemed. When no active administrator
-remains, the Master PIN path restores owner access to the matched active account; the FloAdmin
+remains, the Master PIN path restores owner access to the matched active account; the cloud service
 email path always requires an active owner matching the registered email and never promotes a
 non-owner account.
 
@@ -403,7 +403,7 @@ depletion instead of guessing at quantities.
 ## Boundaries we do not harden
 
 These are deliberate product decisions, not gaps that were overlooked. Each one is a place where
-FloCafe relies on the deployment environment rather than on the application.
+GULF POS relies on the deployment environment rather than on the application.
 
 **Plain-HTTP LAN traffic is unencrypted.** The API servers bind `0.0.0.0` and answer HTTP and
 unencrypted WebSocket. The CORS origin check restricts which browser origins may call the API, and

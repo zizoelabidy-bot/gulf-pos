@@ -414,7 +414,7 @@ async function run() {
                       {
                         id: 'staff-1',
                         name: 'Sam Server',
-                        email: 'sam@flo.local',
+                        email: 'sam@gulfpos.local',
                         role: 'server',
                         is_active: 1,
                         has_pin: false,

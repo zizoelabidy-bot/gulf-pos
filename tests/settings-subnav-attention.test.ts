@@ -83,7 +83,7 @@ async function run() {
     // 1. Pure derivation: unverified email activates Account only
     const unverified = deriveCloudAttention({
       canManageCloudAccount: true,
-      account: { cloud_account_available: true, email: 'owner@flo.local', verified: false },
+      account: { cloud_account_available: true, email: 'owner@gulfpos.local', verified: false },
       accountLoadFailed: false,
       cloud: { cloud_registration_status: 'registered', cloud_deletion_status: '' },
     });
@@ -161,7 +161,7 @@ async function run() {
     assert.deepEqual(
       deriveCloudAttention({
         canManageCloudAccount: true,
-        account: { cloud_account_available: true, email: 'owner@flo.local', verified: true },
+        account: { cloud_account_available: true, email: 'owner@gulfpos.local', verified: true },
         accountLoadFailed: false,
         cloud: { cloud_registration_status: 'registered', cloud_deletion_status: '' },
       }),
@@ -176,7 +176,7 @@ async function run() {
     assert.deepEqual(
       deriveCloudAttention({
         canManageCloudAccount: false,
-        account: { cloud_account_available: true, email: 'owner@flo.local', verified: false },
+        account: { cloud_account_available: true, email: 'owner@gulfpos.local', verified: false },
         accountLoadFailed: false,
         cloud: { cloud_registration_status: 'registered', cloud_deletion_status: 'failed' },
       }),
@@ -193,7 +193,7 @@ async function run() {
     getHandler = async (url) => {
       if (url === '/settings/cloud/account') {
         return {
-          data: { cloud_account_available: true, email: 'owner@flo.local', verified: false },
+          data: { cloud_account_available: true, email: 'owner@gulfpos.local', verified: false },
         };
       }
       if (url === '/settings/cloud') {
@@ -216,7 +216,7 @@ async function run() {
     // Syncing verified account clears attention immediately without network calls
     useCloudAttentionStore.getState().syncAccount(1, {
       cloud_account_available: true,
-      email: 'owner@flo.local',
+      email: 'owner@gulfpos.local',
       verified: true,
     });
     assert.equal(useCloudAttentionStore.getState().emailNeedsAttention, false);
@@ -253,7 +253,7 @@ async function run() {
       .getState()
       .refreshForTenant(makeTenant({ id: 11, role: 'cashier' }) as any);
     slowAccount.resolve({
-      data: { cloud_account_available: true, email: 'stale@flo.local', verified: false },
+      data: { cloud_account_available: true, email: 'stale@gulfpos.local', verified: false },
     });
     await pendingRefresh;
     assert.equal(useCloudAttentionStore.getState().tenantId, 11);
@@ -263,7 +263,7 @@ async function run() {
     getHandler = async (url) => {
       if (url === '/settings/cloud/account') {
         return {
-          data: { cloud_account_available: true, email: 'owner@flo.local', verified: false },
+          data: { cloud_account_available: true, email: 'owner@gulfpos.local', verified: false },
         };
       }
       return { data: { cloud_registration_status: 'registered', cloud_deletion_status: '' } };
@@ -279,7 +279,7 @@ async function run() {
     // 9. syncAccount and syncCloudStatus ignore calls for non-active or logged-out tenants
     useCloudAttentionStore.getState().syncAccount(1, {
       cloud_account_available: true,
-      email: 'stale@flo.local',
+      email: 'stale@gulfpos.local',
       verified: false,
     });
     useCloudAttentionStore.getState().syncCloudStatus(1, {
@@ -294,7 +294,7 @@ async function run() {
       .refreshForTenant(makeTenant({ id: 2, role: 'owner' }) as any);
     useCloudAttentionStore.getState().syncAccount(1, {
       cloud_account_available: true,
-      email: 'tenant1@flo.local',
+      email: 'tenant1@gulfpos.local',
       verified: false,
     });
     useCloudAttentionStore.getState().syncCloudStatus(1, {
@@ -302,7 +302,7 @@ async function run() {
       cloud_deletion_status: 'pending',
     });
     assert.equal(useCloudAttentionStore.getState().tenantId, 2);
-    assert.equal(useCloudAttentionStore.getState().account?.email, 'owner@flo.local');
+    assert.equal(useCloudAttentionStore.getState().account?.email, 'owner@gulfpos.local');
     assert.equal(useCloudAttentionStore.getState().deletionNeedsAttention, false);
 
     // 10. syncAccount and syncCloudStatus supersede an in-flight same-tenant refresh
@@ -315,7 +315,7 @@ async function run() {
         refreshAttempt += 1;
         if (refreshAttempt === 1) return staleRefreshAccount.promise;
         return {
-          data: { cloud_account_available: true, email: 'owner@flo.local', verified: true },
+          data: { cloud_account_available: true, email: 'owner@gulfpos.local', verified: true },
         };
       }
       return { data: { cloud_registration_status: 'registered', cloud_deletion_status: '' } };
@@ -325,12 +325,12 @@ async function run() {
       .refreshForTenant(ownerTenant as any);
     useCloudAttentionStore.getState().syncAccount(1, {
       cloud_account_available: true,
-      email: 'owner@flo.local',
+      email: 'owner@gulfpos.local',
       verified: true,
     });
     assert.equal(useCloudAttentionStore.getState().emailNeedsAttention, false);
     staleRefreshAccount.resolve({
-      data: { cloud_account_available: true, email: 'owner@flo.local', verified: false },
+      data: { cloud_account_available: true, email: 'owner@gulfpos.local', verified: false },
     });
     await inFlightSameTenant;
     assert.equal(useCloudAttentionStore.getState().emailNeedsAttention, false);
@@ -384,7 +384,7 @@ async function run() {
       cloud_deletion_status: '',
     });
     delayedUnverifiedAccount.resolve({
-      data: { cloud_account_available: true, email: 'owner@flo.local', verified: false },
+      data: { cloud_account_available: true, email: 'owner@gulfpos.local', verified: false },
     });
     await pendingOrderflowRefresh;
     assert.equal(useCloudAttentionStore.getState().emailNeedsAttention, true);
@@ -395,14 +395,14 @@ async function run() {
     const delayedPendingCloud = createDeferred<{ data: any }>();
     getHandler = async (url) => {
       if (url === '/settings/cloud') return delayedPendingCloud.promise;
-      return { data: { cloud_account_available: true, email: 'owner@flo.local', verified: false } };
+      return { data: { cloud_account_available: true, email: 'owner@gulfpos.local', verified: false } };
     };
     const pendingAccountSyncRefresh = useCloudAttentionStore
       .getState()
       .refreshForTenant(ownerTenant as any);
     useCloudAttentionStore.getState().syncAccount(1, {
       cloud_account_available: true,
-      email: 'owner@flo.local',
+      email: 'owner@gulfpos.local',
       verified: true,
     });
     delayedPendingCloud.resolve({
@@ -452,7 +452,7 @@ async function run() {
     getHandler = async (url) => {
       if (url === '/settings/cloud/account') {
         return {
-          data: { cloud_account_available: true, email: 'owner@flo.local', verified: false },
+          data: { cloud_account_available: true, email: 'owner@gulfpos.local', verified: false },
         };
       }
       throw new Error(`Unexpected GET ${url}`);
@@ -468,7 +468,7 @@ async function run() {
     getHandler = async (url) => {
       if (url === '/settings/cloud/account') {
         return {
-          data: { cloud_account_available: true, email: 'owner@flo.local', verified: false },
+          data: { cloud_account_available: true, email: 'owner@gulfpos.local', verified: false },
         };
       }
       return { data: { cloud_registration_status: 'registered', cloud_deletion_status: '' } };
@@ -499,7 +499,7 @@ async function run() {
         forcedAttempt += 1;
         if (forcedAttempt === 1) return staleForcedAccount.promise;
         return {
-          data: { cloud_account_available: true, email: 'owner@flo.local', verified: true },
+          data: { cloud_account_available: true, email: 'owner@gulfpos.local', verified: true },
         };
       }
       return { data: { cloud_registration_status: 'registered', cloud_deletion_status: '' } };
@@ -510,7 +510,7 @@ async function run() {
     assert.equal(useCloudAttentionStore.getState().emailNeedsAttention, false);
 
     staleForcedAccount.resolve({
-      data: { cloud_account_available: true, email: 'owner@flo.local', verified: false },
+      data: { cloud_account_available: true, email: 'owner@gulfpos.local', verified: false },
     });
     await olderRefresh;
     assert.equal(useCloudAttentionStore.getState().loadedForTenantId, 1);
@@ -527,7 +527,7 @@ async function run() {
     getHandler = async (url) => {
       if (url === '/settings/cloud') return partialForcedCloud.promise;
       return {
-        data: { cloud_account_available: true, email: 'owner@flo.local', verified: false },
+        data: { cloud_account_available: true, email: 'owner@gulfpos.local', verified: false },
       };
     };
     const partialForcedRefresh = useCloudAttentionStore
@@ -535,7 +535,7 @@ async function run() {
       .refreshForTenant(ownerTenant as any, { force: true });
     useCloudAttentionStore.getState().syncAccount(1, {
       cloud_account_available: true,
-      email: 'owner@flo.local',
+      email: 'owner@gulfpos.local',
       verified: true,
     });
     partialForcedCloud.resolve({
@@ -549,7 +549,7 @@ async function run() {
     getHandler = async (url) => {
       if (url === '/settings/cloud') return failedSyncCloud.promise;
       return {
-        data: { cloud_account_available: true, email: 'owner@flo.local', verified: false },
+        data: { cloud_account_available: true, email: 'owner@gulfpos.local', verified: false },
       };
     };
     const refreshDuringFailedSync = useCloudAttentionStore

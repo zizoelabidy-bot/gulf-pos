@@ -10642,6 +10642,44 @@ export const MIGRATIONS: { version: number; name: string; up: () => void }[] = [
       `);
     },
   },
+  {
+    version: 132,
+    name: 'add_order_gateway',
+    up: () => {
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS order_gateway_config (
+          id INTEGER PRIMARY KEY CHECK (id = 1),
+          enabled INTEGER NOT NULL DEFAULT 0,
+          base_url TEXT,
+          store_id TEXT,
+          token_enc TEXT,
+          accepting_orders INTEGER NOT NULL DEFAULT 1,
+          pickup_enabled INTEGER NOT NULL DEFAULT 1,
+          delivery_enabled INTEGER NOT NULL DEFAULT 0,
+          delivery_fee REAL NOT NULL DEFAULT 0,
+          min_order REAL NOT NULL DEFAULT 0,
+          restaurant_name TEXT,
+          last_poll_at TEXT,
+          last_menu_at TEXT,
+          last_error TEXT,
+          updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+        INSERT OR IGNORE INTO order_gateway_config (id) VALUES (1);
+        CREATE TABLE IF NOT EXISTS order_gateway_status_sent (
+          ref TEXT PRIMARY KEY,
+          status TEXT NOT NULL,
+          sent_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+      `);
+    },
+  },
+  {
+    version: 133,
+    name: 'add_order_gateway_tax_rate',
+    up: () => {
+      db.exec(`ALTER TABLE order_gateway_config ADD COLUMN tax_rate REAL NOT NULL DEFAULT 0;`);
+    },
+  },
 ];
 
 export function backfillWhatsAppMessageAttempts(
@@ -11433,10 +11471,10 @@ function seedCloudSyncDefaults(): void {
   if (!serverUrl) upsertSetting('cloud_server_url', DEFAULT_CLOUD_SERVER_URL);
 
   // Defaults mirror FloAdmin store defaults; actual transmission is gated on api_key.
-  insertSettingIfMissing('cloud_sync_enabled', '1');
+  insertSettingIfMissing('cloud_sync_enabled', '0');
   insertSettingIfMissing('cloud_orders_enabled', '0');
-  insertSettingIfMissing('cloud_reports_enabled', '1');
-  insertSettingIfMissing('cloud_command_polling_enabled', '1');
+  insertSettingIfMissing('cloud_reports_enabled', '0');
+  insertSettingIfMissing('cloud_command_polling_enabled', '0');
   insertSettingIfMissing('cloud_connected', 'false');
   insertSettingIfMissing('cloud_registration_status', 'unregistered');
 
@@ -11496,18 +11534,18 @@ function seedInstallDefaults(): void {
   insert('custom_charges', '[]');
   insert('cloud_server_url', DEFAULT_CLOUD_SERVER_URL);
   insert('cloud_connected', 'false');
-  insert('cloud_sync_enabled', '1');
+  insert('cloud_sync_enabled', '0');
   insert('cloud_orders_enabled', '0');
-  insert('cloud_reports_enabled', '1');
-  insert('cloud_command_polling_enabled', '1');
+  insert('cloud_reports_enabled', '0');
+  insert('cloud_command_polling_enabled', '0');
   insert('cloud_registration_status', 'unregistered');
-  insert('anonymous_data_consent', 'true');
-  insert('telemetry_enabled', 'true');
+  insert('anonymous_data_consent', 'false');
+  insert('telemetry_enabled', 'false');
   insert(
     'telemetry_scope',
     'usage_stats,country,app_version,platform,session_duration,feature_usage,error_diagnostics',
   );
-  insert('diagnostics_consent', 'true');
+  insert('diagnostics_consent', 'false');
   insert('kds_enabled', 'true');
   insert('require_kitchen_delivered_before_settlement', 'false');
   insert('server_app_enabled', 'true');

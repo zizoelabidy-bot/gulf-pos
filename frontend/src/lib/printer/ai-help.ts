@@ -12,8 +12,8 @@ export const AI_HELP_PROVIDERS: readonly AiProvider[] = [
   { id: 'claude', label: 'Claude', url: 'https://claude.ai/new' },
 ];
 
-const TROUBLESHOOTING_URL = 'https://flopos.com/documentation/troubleshooting';
-const SUPPORT_EMAIL = 'support@flopos.com';
+const TROUBLESHOOTING_URL = 'https://gulfcctv.com/';
+const SUPPORT_EMAIL = 'gulfteccctv@gmail.com';
 const SUPPORT_WHATSAPP_URL = 'https://chat.whatsapp.com/LxHobzv6d2X81NzrVfMjzo?mode=gi_t';
 
 async function resolveAppContext(): Promise<string> {

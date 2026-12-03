@@ -165,7 +165,7 @@ async function run() {
     seedUser(db, {
       id: `self-${role}`,
       name: `Self ${role}`,
-      email: `self-${role}@flo.local`,
+      email: `self-${role}@gulfpos.local`,
       password: `InitPass-${role}-1!`,
       role,
       pin: null,
@@ -193,7 +193,7 @@ async function run() {
   for (let idx = 0; idx < roles.length; idx++) {
     const role = roles[idx];
     const userId = `self-${role}`;
-    const email = `self-${role}@flo.local`;
+    const email = `self-${role}@gulfpos.local`;
     const initialPassword = `InitPass-${role}-1!`;
     const updatedPassword = `NextPass-${role}-2!`;
     const firstPin = String(1100 + idx);
@@ -432,12 +432,12 @@ async function run() {
   clearLoginRateLimits();
 
   const cashierLogin = await request(app).post('/api/auth/login').send({
-    email: 'self-cashier@flo.local',
+    email: 'self-cashier@gulfpos.local',
     password: 'NextPass-cashier-2!',
   });
   const cashierToken = cashierLogin.body.access_token as string;
   const chefLogin = await request(app).post('/api/auth/login').send({
-    email: 'self-chef@flo.local',
+    email: 'self-chef@gulfpos.local',
     password: 'NextPass-chef-2!',
   });
   const chefToken = chefLogin.body.access_token as string;
@@ -489,7 +489,7 @@ async function run() {
   seedUser(db, {
     id: 'self-concurrency-server',
     name: 'Concurrency Server',
-    email: 'self-concurrency-server@flo.local',
+    email: 'self-concurrency-server@gulfpos.local',
     password: 'ConcurrencyPass1!',
     role: 'server',
     pin: null,
@@ -499,7 +499,7 @@ async function run() {
   resetCredentialChangeRateLimitsForTests();
 
   const concurLogin = await request(app).post('/api/auth/login').send({
-    email: 'self-concurrency-server@flo.local',
+    email: 'self-concurrency-server@gulfpos.local',
     password: 'ConcurrencyPass1!',
   });
   assertEqualOrThrow(concurLogin.status, 200, 'Concurrency server logs in');
@@ -573,7 +573,7 @@ async function run() {
   seedUser(db, {
     id: 'kds-chef-solo',
     name: 'KDS Solo Chef',
-    email: 'kds-solo-chef@flo.local',
+    email: 'kds-solo-chef@gulfpos.local',
     password: 'KdsChefPass1!',
     role: 'chef',
     pin: null,
@@ -581,7 +581,7 @@ async function run() {
   seedUser(db, {
     id: 'sa-waiter-solo',
     name: 'Mobile Waiter',
-    email: 'sa-waiter@flo.local',
+    email: 'sa-waiter@gulfpos.local',
     password: 'WaiterPass1!',
     role: 'server',
     pin: null,
@@ -600,7 +600,7 @@ async function run() {
   try {
     // Standalone KDS chef flow
     const kdsLogin = await request(kdsBaseUrl).post('/api/auth/login').send({
-      email: 'kds-solo-chef@flo.local',
+      email: 'kds-solo-chef@gulfpos.local',
       password: 'KdsChefPass1!',
     });
     assertEqualOrThrow(kdsLogin.status, 200, 'Standalone KDS chef login succeeds');
@@ -688,7 +688,7 @@ async function run() {
 
     // Standalone Server App waiter flow
     const saLogin = await request(serverAppBaseUrl).post('/api/auth/login').send({
-      email: 'sa-waiter@flo.local',
+      email: 'sa-waiter@gulfpos.local',
       password: 'WaiterPass1!',
     });
     assertEqualOrThrow(saLogin.status, 200, 'Standalone Server App waiter login succeeds');
@@ -750,7 +750,7 @@ async function run() {
   seedUser(db, {
     id: 'admin-owner-1',
     name: 'Primary Owner',
-    email: 'admin-owner-1@flo.local',
+    email: 'admin-owner-1@gulfpos.local',
     password: 'OwnerAdmin1!',
     role: 'owner',
     pin: '1111',
@@ -758,7 +758,7 @@ async function run() {
   seedUser(db, {
     id: 'admin-owner-2',
     name: 'Second Owner',
-    email: 'admin-owner-2@flo.local',
+    email: 'admin-owner-2@gulfpos.local',
     password: 'OwnerAdmin2!',
     role: 'owner',
     pin: '2222',
@@ -766,7 +766,7 @@ async function run() {
   seedUser(db, {
     id: 'admin-mgr-a',
     name: 'Manager Alpha',
-    email: 'admin-mgr-a@flo.local',
+    email: 'admin-mgr-a@gulfpos.local',
     password: 'MgrAlpha1!',
     role: 'manager',
     pin: '3333',
@@ -774,7 +774,7 @@ async function run() {
   seedUser(db, {
     id: 'admin-mgr-b',
     name: 'Manager Beta',
-    email: 'admin-mgr-b@flo.local',
+    email: 'admin-mgr-b@gulfpos.local',
     password: 'MgrBeta1!',
     role: 'manager',
     pin: '4444',
@@ -787,9 +787,9 @@ async function run() {
     return res.body.access_token as string;
   };
 
-  let ownerToken = await loginFor('admin-owner-1@flo.local', 'OwnerAdmin1!');
-  const mgrAToken = await loginFor('admin-mgr-a@flo.local', 'MgrAlpha1!');
-  const mgrBToken = await loginFor('admin-mgr-b@flo.local', 'MgrBeta1!');
+  let ownerToken = await loginFor('admin-owner-1@gulfpos.local', 'OwnerAdmin1!');
+  const mgrAToken = await loginFor('admin-mgr-a@gulfpos.local', 'MgrAlpha1!');
+  const mgrBToken = await loginFor('admin-mgr-b@gulfpos.local', 'MgrBeta1!');
 
   // 5a. Owner can reset password and PIN (and clear PIN) on ANY role without current credentials
   for (const target of [
@@ -895,7 +895,7 @@ async function run() {
     .set('Authorization', `Bearer ${mgrAToken}`)
     .send({
       name: 'Brand New Waiter',
-      email: 'brand-new-waiter@flo.local',
+      email: 'brand-new-waiter@gulfpos.local',
       password: 'BrandNewPass1!',
       role: 'server',
       pin: '4567',
@@ -928,7 +928,7 @@ async function run() {
     'Owner grants staff.credentials.reset to manager role',
   );
 
-  const preResetServerToken = await loginFor('self-server@flo.local', 'OwnerResetPass9!');
+  const preResetServerToken = await loginFor('self-server@gulfpos.local', 'OwnerResetPass9!');
 
   for (const opTarget of ['self-cashier', 'self-server', 'self-chef']) {
     const mgrResetBoth = await request(app)
@@ -952,7 +952,7 @@ async function run() {
     'Operational staff pre-reset token is revoked after authorized manager reset',
   );
   const serverLoginAfterMgrReset = await loginFor(
-    'self-server@flo.local',
+    'self-server@gulfpos.local',
     'MgrGranted-self-server-1!',
   );
   assertOrThrow(
@@ -1026,7 +1026,7 @@ async function run() {
 
   console.log('\n6. Token rotation expiration preservation and concurrency checks');
   // 6a: Test signFreshSessionToken preserving 10-day vs 24-hour expiration
-  const testUser = { id: 'test-user', email: 'test@flo.local', role: 'server' };
+  const testUser = { id: 'test-user', email: 'test@gulfpos.local', role: 'server' };
   const nowSec = Math.floor(Date.now() / 1000);
   const standardTokenPayload = {
     userId: testUser.id,
@@ -1118,7 +1118,7 @@ async function run() {
   clearRevokedTokens();
   // Login as self-cashier with current credentials
   const concurrentCashierToken = await loginFor(
-    'self-cashier@flo.local',
+    'self-cashier@gulfpos.local',
     'MgrGranted-self-cashier-1!',
   );
   assertOrThrow(Boolean(concurrentCashierToken), 'Self-cashier logs in for concurrency test');
@@ -1166,7 +1166,7 @@ async function run() {
   seedUser(db, {
     id: 'self-race-cashier',
     name: 'Race Cashier',
-    email: 'self-race-cashier@flo.local',
+    email: 'self-race-cashier@gulfpos.local',
     password: 'RacePass-1!',
     role: 'cashier',
     pin: '4321',
@@ -1215,7 +1215,7 @@ async function run() {
     }
   };
 
-  const racePwToken = await loginFor('self-race-cashier@flo.local', 'RacePass-1!');
+  const racePwToken = await loginFor('self-race-cashier@gulfpos.local', 'RacePass-1!');
   assertOrThrow(Boolean(racePwToken), 'Race cashier logs in for password-change logout race');
   const pwLogoutRaceRes = await runPausedHashRace(
     () =>
@@ -1239,7 +1239,7 @@ async function run() {
     'Aborted password change does not return a replacement token',
   );
   const blockedPwLoginRes = await request(app).post('/api/auth/login').send({
-    email: 'self-race-cashier@flo.local',
+    email: 'self-race-cashier@gulfpos.local',
     password: 'BlockedNewPass-2!',
   });
   assertEqualOrThrow(
@@ -1248,7 +1248,7 @@ async function run() {
     'Aborted password change did not persist new password',
   );
 
-  const racePinToken = await loginFor('self-race-cashier@flo.local', 'RacePass-1!');
+  const racePinToken = await loginFor('self-race-cashier@gulfpos.local', 'RacePass-1!');
   assertOrThrow(
     Boolean(racePinToken),
     'Original password still works after aborted password change',

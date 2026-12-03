@@ -1,0 +1,13 @@
+name = "gulfpos-license"
+main = "src/worker.mjs"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gulfpos-licenses"
+database_id = "a7d33dd6-fc95-4a54-9ed1-c4f3b6e041e6"
+
+[vars]
+ISSUER_PUBLIC_KEY = """-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEA7lmcnKGiE+4WO4D5CKaNAc9w2z5QxXT2gP0BICAMFbQ=
+-----END PUBLIC KEY-----"""

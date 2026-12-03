@@ -1,0 +1,21 @@
+# GULF POS state log
+
+Format: time (+03), who, what, live yes/no. No secrets, keys, tokens or customer data in this file.
+Times before 30 Nov 2026 are approximate (backfilled from reports). Branch: integration/gulf-pos-1.7-review. PR #12 is draft. Nothing merged to main, no release, no CI installer build run.
+
+| Time (+03) | Who | What | Live |
+|---|---|---|---|
+| Before 30 Nov 2026 | GULF POS agent | Fork rebranded to GULF POS, powered by GULF CCTV | No (branch only) |
+| Before 30 Nov 2026 | GULF POS agent | Licence activation: Worker license-server/ at https://gulfpos-license.gulfteccctv.workers.dev, D1 gulfpos-licenses. Staging e2e passed on a throwaway worker (deleted). | Worker: yes. No released build points at it. |
+| Before 30 Nov 2026 | GULF POS agent | Activation signing key rotated. Key is held only in the owner's vault. | Yes |
+| Before 30 Nov 2026 (commit a69d00d7) | GULF POS agent | Order relay order-gateway/ at https://gulfpos-orders.gulfteccctv.workers.dev, D1 gulfpos-orders. Public order page /s/<store>. Demo store demo-cafe with demo data. | Yes |
+| 30 Nov 2026 07:18 (commit 9d7b540b) | GULF POS agent | POS side of gateway: migration 132, poller, order import, status push, routes, Settings card (AR/EN). Tests pass. | No (branch only) |
+| 30 Nov 2026 07:24 (commit f417ad24) | GULF POS agent | Migration 133: per-store tax rate, default 0 (Kuwait has no VAT in 2026 per cited sources). Local e2e script scripts/docs/e2e-gateway.cjs, 11 of 11 checks passed. | No (branch only) |
+
+## Not verified
+- POS client against the live relay (not run).
+- Real Windows install.
+- Deployed Worker bundles not diffed against repo.
+- Relay order page does not show tax if a store sets tax above 0.
+- Website orders are cash only.
+- No aggregator connected. Nothing submitted to any company.

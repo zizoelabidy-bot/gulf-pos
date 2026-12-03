@@ -2627,7 +2627,7 @@ const SW_INTENTIONAL_IDENTICAL = new Set<string>([
   'products.saleUnitMl', // unit "ml"
   'products.saleUnitOz', // unit "oz"
   'products.skuLabel', // pure format "SKU: {sku}"
-  'serverApp.emailPlaceholder', // example email "server@flo.local"
+  'serverApp.emailPlaceholder', // example email "server@gulfpos.local"
   'settings.apiKeyInputPlaceholder', // example token "fac_live_xxxxxxxxxxxxxxxxxxxx"
   'settings.connectionUsb', // technical acronym "USB"
   'settings.instagramPlaceholder', // example handle "@yourcafe"
@@ -2846,7 +2846,7 @@ const TA_INTENTIONAL_IDENTICAL = new Set<string>([
   'products.addonSelectionRange', // Numeric range format: {min} – {max}
   'products.fieldSku', // Stock Keeping Unit acronym: SKU
   'products.skuLabel', // SKU label format: SKU: {sku}
-  'serverApp.emailPlaceholder', // Local email address example: server@flo.local
+  'serverApp.emailPlaceholder', // Local email address example: server@gulfpos.local
   'settings.apiKeyInputPlaceholder', // API key token example: fac_live_xxxxxxxxxxxxxxxxxxxx
   'settings.connectionUsb', // Hardware bus acronym: USB
   'settings.instagramPlaceholder', // Instagram handle example: @yourcafe
@@ -2905,7 +2905,7 @@ const UK_INTENTIONAL_IDENTICAL = new Set<string>([
   'print.zReport.paymentCount', // pure format: x{count}
   'printTest.escpos', // technical acronym: ESCPOS (USB)
   'products.addonSelectionRange', // pure format: {min} – {max}
-  'serverApp.emailPlaceholder', // example email: server@flo.local
+  'serverApp.emailPlaceholder', // example email: server@gulfpos.local
   'settings.apiKeyInputPlaceholder', // example API key: fac_live_xxxxxxxxxxxxxxxxxxxx
   'settings.connectionUsb', // technical acronym: USB
   'settings.instagramPlaceholder', // example handle: @yourcafe

@@ -354,7 +354,7 @@ async function main(): Promise<void> {
   const api = express();
   api.use(express.json());
   api.use((req: any, _res: any, next: any) => {
-    req.user = { userId: 'owner-1', email: 'owner@flo.local', role: 'owner' };
+    req.user = { userId: 'owner-1', email: 'owner@gulfpos.local', role: 'owner' };
     next();
   });
   api.use('/api/db-tools', databaseToolsRoutes);

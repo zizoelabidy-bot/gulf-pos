@@ -82,7 +82,7 @@ async function run() {
 
     db.prepare(`
       INSERT INTO users (id, name, email, password, role, is_active)
-      VALUES ('kds-ws-chef-1', 'WS Chef', 'wschef@flo.local', ?, 'chef', 1)
+      VALUES ('kds-ws-chef-1', 'WS Chef', 'wschef@gulfpos.local', ?, 'chef', 1)
     `).run(bcrypt.hashSync('Pass123!', 10));
 
     db.prepare('INSERT INTO categories (id, name, sort_order) VALUES (?, ?, ?)').run(
@@ -301,7 +301,7 @@ async function run() {
     // Test 6: Origin validation allows empty/local/private Origins and rejects untrusted Origins
     assertOrThrow(isAllowedOrigin(undefined) === true, 'No Origin header is allowed');
     assertOrThrow(isAllowedOrigin('http://localhost:3002') === true, 'localhost Origin is allowed');
-    assertOrThrow(isAllowedOrigin('http://flo.local:3002') === true, '.local Origin is allowed');
+    assertOrThrow(isAllowedOrigin('http://gulfpos.local:3002') === true, '.local Origin is allowed');
     assertOrThrow(isAllowedOrigin('http://192.168.1.25:3002') === true, 'LAN IP Origin is allowed');
     assertOrThrow(
       isAllowedOrigin('http://100.80.1.2:3002') === true,

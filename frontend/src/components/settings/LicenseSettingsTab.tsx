@@ -22,6 +22,8 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import api from '@/lib/api';
+import { isAxiosError } from 'axios';
+import type { LucideIcon } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 // Inline en/ar dictionary: GULF POS commercial licensing is an Arabic-first
@@ -50,7 +52,7 @@ const dict = {
     activated: 'License activated',
     deactivate: 'Deactivate / transfer',
     deactivateConfirm:
-      'Deactivate the license on this device? You will get a transfer receipt to give GULF CCTV so they can issue a key for a new device. Your data is never deleted.',
+      'Deactivate the license on this device? The device slot is freed online when connected. Your data is never deleted.',
     cancel: 'Cancel',
     confirmDeactivate: 'Yes, deactivate',
     receiptTitle: 'Transfer receipt',
@@ -126,6 +128,7 @@ interface LicensePayload {
   max_branches: number;
   modules: string[];
   devices: string[];
+  activation?: 'online';
 }
 
 interface LicenseState {
@@ -136,6 +139,7 @@ interface LicenseState {
   grace_ends_at: string | null;
   device_fingerprint: string;
   message: string | null;
+  online?: { receipt_valid: boolean; recheck_by: string | null; needs_recheck: boolean; denied: string | null };
 }
 
 interface LicenseEvent {
@@ -177,7 +181,8 @@ export function LicenseSettingsTab() {
   }, [t]);
 
   useEffect(() => {
-    load();
+    const timer = setTimeout(() => void load(), 0);
+    return () => clearTimeout(timer);
   }, [load]);
 
   const activate = async () => {
@@ -189,8 +194,8 @@ export function LicenseSettingsTab() {
       setKey('');
       toast.success(t('activated'));
       load();
-    } catch (error: any) {
-      toast.error(error?.response?.data?.error || 'Activation failed');
+    } catch (error: unknown) {
+      toast.error((isAxiosError<{ error?: string }>(error) ? error.response?.data?.error : undefined) || 'Activation failed');
     } finally {
       setActivating(false);
     }
@@ -202,8 +207,8 @@ export function LicenseSettingsTab() {
       const res = await api.post('/license/deactivate');
       setReceipt(res.data?.transfer_receipt || null);
       load();
-    } catch (error: any) {
-      toast.error(error?.response?.data?.error || 'Deactivation failed');
+    } catch (error: unknown) {
+      toast.error((isAxiosError<{ error?: string }>(error) ? error.response?.data?.error : undefined) || 'Deactivation failed');
     }
   };
 
@@ -216,7 +221,7 @@ export function LicenseSettingsTab() {
     }
   };
 
-  const statusMeta: Record<string, { label: string; className: string; Icon: any }> = {
+  const statusMeta: Record<string, { label: string; className: string; Icon: LucideIcon }> = {
     active: {
       label: t('statusActive'),
       className: 'text-emerald-600 dark:text-emerald-400',
@@ -294,6 +299,20 @@ export function LicenseSettingsTab() {
                       <dt className="text-muted-foreground">{t('devices')}</dt>
                       <dd className="font-medium text-foreground">{payload.max_devices}</dd>
                     </div>
+                    {state.online && (
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-muted-foreground">
+                          {locale.startsWith('ar') ? 'ربط الجهاز' : 'This computer'}
+                        </dt>
+                        <dd className="font-medium text-foreground">
+                          {state.online.denied
+                            ? locale.startsWith('ar') ? 'مرفوض' : 'Refused'
+                            : state.online.receipt_valid
+                              ? locale.startsWith('ar') ? 'مرتبط بالمفتاح' : 'Linked to this key'
+                              : locale.startsWith('ar') ? 'بانتظار الاتصال بالإنترنت' : 'Waiting for internet'}
+                        </dd>
+                      </div>
+                    )}
                     <div className="flex justify-between gap-2">
                       <dt className="text-muted-foreground">{t('branches')}</dt>
                       <dd className="font-medium text-foreground">{payload.max_branches}</dd>
