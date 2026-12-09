@@ -16,6 +16,7 @@ Times before 30 Nov 2026 are approximate (backfilled from reports). Branch: inte
 | 9 Dec 2026 19:52 | GULF POS agent | Docs: aggregator integration design/status docs/guides/aggregator-integrations.md (nothing connected, simulator-only, outreach held). | No (docs only) |
 | 9 Dec 2026 19:55 | GULF POS agent | Arabic cashier manual docs/guides/cashier-manual-ar.md (shift, order, discount, split bill, close, Z report). Fixed 10 AR mistranslations in frontend ar.json (New Order, Checkout, Today's Sales, pay in/out, void reason, held, bill, delivery); translations test passes. | No (branch only) |
 | 9 Dec 2026 19:56 | GULF POS agent | Docs: bilingual Windows install guide docs/guides/install-windows.md (EN+AR; SmartScreen warning stated honestly; updates; backups) and first-install test plan docs/guides/windows-first-install-test-plan.md (17 steps, 20 min, expected result each). | No (docs only) |
+| 9 Dec 2026 19:58 | GULF POS agent | Print review docs/guides/receipt-kot-print-review.md (Arabic RTL, KWD 3 decimals, tax line). Fixed: migration 133 now idempotent (replay-simulation bug found by merchant-print-templates test); raster-printing test had a stale 'Flo' string. Pre-existing unrelated fail: browser-receipts Nepali slip (118/119). | No (branch only) |
 
 ## Not verified
 - POS client against the live relay (not run).

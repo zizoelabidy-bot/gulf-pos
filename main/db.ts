@@ -10677,7 +10677,11 @@ export const MIGRATIONS: { version: number; name: string; up: () => void }[] = [
     version: 133,
     name: 'add_order_gateway_tax_rate',
     up: () => {
-      db.exec(`ALTER TABLE order_gateway_config ADD COLUMN tax_rate REAL NOT NULL DEFAULT 0;`);
+      // Idempotent: the upgrade-path simulation rewinds user_version and replays migrations.
+      const columns = db.prepare(`PRAGMA table_info(order_gateway_config)`).all() as { name: string }[];
+      if (!columns.some((column) => column.name === 'tax_rate')) {
+        db.exec(`ALTER TABLE order_gateway_config ADD COLUMN tax_rate REAL NOT NULL DEFAULT 0;`);
+      }
     },
   },
 ];
