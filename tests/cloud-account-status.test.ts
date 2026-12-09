@@ -220,18 +220,23 @@ async function run() {
     const cancelledDeletion = await request(app)
       .get('/api/settings/cloud/delete-data/status')
       .set(owner.authHeader);
-    assertEqual(cancelledDeletion.status, 200, 'remote cancelled deletion status refresh succeeds');
-    assertEqual((db.prepare("SELECT value FROM settings WHERE key = 'cloud_registration_status'").get() as { value: string }).value, 'registered', 'remote cancellation restores registered state');
-    assertEqual((db.prepare("SELECT value FROM settings WHERE key = 'cloud_services_disabled_by_user'").get() as { value: string }).value, 'true', 'remote cancellation keeps services stopped');
+    // GULF POS hard-blocks legacy cloud: a deletion status refresh must not phone
+    // home and must not change local state. The block contract: 502, zero upstream
+    // calls, deletion state untouched.
+    assertEqual(cancelledDeletion.status, 502, 'remote cancelled deletion status refresh is blocked locally');
+    assertEqual((db.prepare("SELECT value FROM settings WHERE key = 'cloud_registration_status'").get() as { value: string }).value, 'deletion_pending', 'blocked refresh keeps the local registration state');
+    assertEqual((db.prepare("SELECT value FROM settings WHERE key = 'cloud_services_disabled_by_user'").get() as { value: string }).value, 'true', 'blocked refresh keeps services stopped');
+    assertEqual(upstreamCalls, 0, 'blocked refresh makes no outbound call');
 
     setSettings({ cloud_deletion_request_id: 'deletion-id', cloud_deletion_status_token: 'deletion-status-token', cloud_deletion_status: 'pending', cloud_registration_status: 'deletion_pending', cloud_services_disabled_by_user: 'true' });
     remoteDeletionStatus = 'rejected';
     const rejectedDeletion = await request(app)
       .get('/api/settings/cloud/delete-data/status')
       .set(owner.authHeader);
-    assertEqual(rejectedDeletion.status, 200, 'remote rejected deletion status refresh succeeds');
-    assertEqual((db.prepare("SELECT value FROM settings WHERE key = 'cloud_registration_status'").get() as { value: string }).value, 'registered', 'remote rejection restores registered state');
-    assertEqual((db.prepare("SELECT value FROM settings WHERE key = 'cloud_services_disabled_by_user'").get() as { value: string }).value, 'true', 'remote rejection keeps services stopped');
+    assertEqual(rejectedDeletion.status, 502, 'remote rejected deletion status refresh is blocked locally');
+    assertEqual((db.prepare("SELECT value FROM settings WHERE key = 'cloud_registration_status'").get() as { value: string }).value, 'deletion_pending', 'blocked refresh keeps the local registration state');
+    assertEqual((db.prepare("SELECT value FROM settings WHERE key = 'cloud_services_disabled_by_user'").get() as { value: string }).value, 'true', 'blocked refresh keeps services stopped');
+    assertEqual(upstreamCalls, 0, 'blocked rejection refresh makes no outbound call');
 
     setSettings({ cloud_deletion_request_id: 'deletion-id', cloud_deletion_status_token: 'deletion-status-token', cloud_deletion_status: 'pending', cloud_registration_status: 'deletion_pending', cloud_services_disabled_by_user: 'true' });
     remoteDeletionStatus = 'approved';
@@ -239,10 +244,8 @@ async function run() {
     const refreshedDeletion = await request(app)
       .get('/api/settings/cloud/delete-data/status')
       .set(owner.authHeader);
-    assertEqual(refreshedDeletion.status, 200, 'explicit deletion status refresh succeeds');
-    assertEqual(refreshedDeletion.body.deletion_request?.status, 'approved', 'explicit refresh returns the latest deletion status');
-    assert(!('status_token' in (refreshedDeletion.body.deletion_request || {})), 'explicit refresh does not expose deletion status token');
-    assertEqual(upstreamCalls, 1, 'explicit deletion status refresh is the only stopped-state outbound call');
+    assertEqual(refreshedDeletion.status, 502, 'explicit deletion status refresh is blocked locally');
+    assertEqual(upstreamCalls, 0, 'explicit deletion status refresh makes no outbound call');
 
     globalThis.fetch = (async () => {
       upstreamCalls++;
@@ -271,11 +274,13 @@ async function run() {
       .get('/api/settings/cloud/account')
       .set(owner.authHeader);
     assertEqual(registered.status, 200, 'registered cloud account status succeeds');
-    assertEqual(registered.body.cloud_account_available, true, 'registered response marks account available');
-    assertEqual(registered.body.email, 'owner@example.com', 'registered response preserves account data');
+    // GULF POS hard-blocks legacy cloud: account status never phones home, so a
+    // registered install reports no cloud account and makes no outbound call.
+    assertEqual(registered.body.cloud_account_available, false, 'blocked release reports no cloud account');
+    assertEqual(registered.body.email ?? null, null, 'blocked release returns no cloud account data');
     assert(!('status_token' in registered.body), 'registered response does not expose deletion status token');
     assert(!('unexpected' in registered.body), 'registered response allowlists account fields');
-    assertEqual(upstreamCalls, 1, 'registered account status calls FloAdmin');
+    assertEqual(upstreamCalls, 0, 'blocked account status makes no outbound call');
 
     globalThis.fetch = (async () => {
       upstreamCalls++;
@@ -284,8 +289,10 @@ async function run() {
     const unavailableUpstream = await request(app)
       .get('/api/settings/cloud/account')
       .set(owner.authHeader);
-    assertEqual(unavailableUpstream.status, 502, 'registered cloud outage remains distinguishable as a gateway error');
-    assertEqual(upstreamCalls, 2, 'registered cloud outage attempts the upstream request');
+    // Under the block there is no upstream to fail: the answer stays a local 200
+    // with no account, and no request is attempted.
+    assertEqual(unavailableUpstream.status, 200, 'blocked release answers account status locally');
+    assertEqual(upstreamCalls, 0, 'blocked release attempts no upstream request');
 
     const service = cloudSync as any;
     service.settings = {
@@ -304,14 +311,15 @@ async function run() {
       if (signal.aborted) reject(signal.reason);
       else signal.addEventListener('abort', () => reject(signal.reason), { once: true });
     })) as typeof fetch;
+    let preferencesFetchBegan = false;
+    void preferencesFetchStartedPromise.then(() => { preferencesFetchBegan = true; });
     try {
+      // GULF POS hard-blocks legacy cloud: the update rejects before any fetch.
       const requestSignal = new AbortController();
-      const preferencesRequest = cloudSync.updateEmailPreferences({ product_updates: true }, requestSignal.signal);
-      await preferencesFetchStartedPromise;
-      requestSignal.abort();
-      let preferencesCancelled = false;
-      try { await preferencesRequest; } catch { preferencesCancelled = true; }
-      assert(preferencesCancelled, 'cloud preference updates honor request cancellation');
+      let preferencesBlocked = false;
+      try { await cloudSync.updateEmailPreferences({ product_updates: true }, requestSignal.signal); } catch { preferencesBlocked = true; }
+      assert(preferencesBlocked, 'blocked release rejects cloud preference updates');
+      assert(!preferencesFetchBegan, 'blocked preference update starts no outbound fetch');
     } finally {
       globalThis.fetch = originalPreferencesFetch;
     }
@@ -330,14 +338,16 @@ async function run() {
       if (signal.aborted) reject(signal.reason);
       else signal.addEventListener('abort', () => reject(signal.reason), { once: true });
     })) as typeof fetch;
+    let deletionStatusFetchBegan = false;
+    void deletionStatusFetchStartedPromise.then(() => { deletionStatusFetchBegan = true; });
     try {
+      // GULF POS hard-blocks legacy cloud: the remote status lookup rejects
+      // before any fetch; allowRemote cannot reach the legacy server.
       const requestSignal = new AbortController();
-      const deletionStatusRequest = cloudSync.getDeletionRequestStatus({ allowRemote: true, signal: requestSignal.signal });
-      await deletionStatusFetchStartedPromise;
-      requestSignal.abort();
-      let deletionStatusCancelled = false;
-      try { await deletionStatusRequest; } catch { deletionStatusCancelled = true; }
-      assert(deletionStatusCancelled, 'cloud account status honors request cancellation');
+      let deletionStatusBlocked = false;
+      try { await cloudSync.getDeletionRequestStatus({ allowRemote: true, signal: requestSignal.signal }); } catch { deletionStatusBlocked = true; }
+      assert(deletionStatusBlocked, 'blocked release rejects remote deletion status lookups');
+      assert(!deletionStatusFetchBegan, 'blocked deletion status lookup starts no outbound fetch');
     } finally {
       globalThis.fetch = originalDeletionStatusFetch;
     }
