@@ -406,20 +406,22 @@ async function main() {
     assert.equal(setting('billing_type'), 'prepaid');
     assert.equal(setting('tables_required'), 'false');
     assert.equal(setting('onboarding_completed'), 'true');
+    // GULF POS privacy default (owner decision): fresh installs are consent-OFF;
+    // telemetry and diagnostics are opt-in via Settings > Privacy after setup.
     assert.equal(
       setting('anonymous_data_consent'),
-      'true',
+      'false',
       'setup ignores a client-supplied consent field',
     );
-    assert.equal(setting('telemetry_enabled'), 'true', 'telemetry is on by default after setup');
+    assert.equal(setting('telemetry_enabled'), 'false', 'telemetry is opt-in (off) after setup');
     assert.equal(
       setting('telemetry_scope'),
       'usage_stats,country,app_version,platform,session_duration,feature_usage,error_diagnostics',
     );
     assert.equal(
       setting('diagnostics_consent'),
-      'true',
-      'store diagnostics are on by default for a new install',
+      'false',
+      'store diagnostics are opt-in (off) for a new install',
     );
     assert.equal(
       profileRefreshes,
@@ -474,17 +476,17 @@ async function main() {
     assert.equal(count('users'), 1, 'disabled setup still cannot create a third owner');
     console.log('   ✓ disabled setup returns 403 before timezone validation');
 
-    // Cloud v2 coordination is automatic for new installs.
-    // '1', not 'true' — cloud-sync.ts reads this key with a strict '1' check
-    // everywhere, matching FloAdmin's own `stores` table.
+    // GULF POS hard-blocks legacy cloud (owner decision 2026-12-09): setup never
+    // enables cloud coordination. The flopos.com default URL below is inert
+    // residue — every cloud entry point rejects under isLegacyCloudBlocked().
     assert.equal(
       setting('cloud_sync_enabled'),
-      '1',
-      'cloud coordination is enabled automatically on v2 setup',
+      '0',
+      'cloud coordination stays off after setup under the hard block',
     );
     assert.equal(
       setting('cloud_server_url'),
-      'https://blue.flopos.com',
+      'https://blue.flopos.com/',
       'cloud server URL keeps the default',
     );
     console.log('   ✓ setup endpoint enables cloud coordination automatically');
@@ -522,7 +524,10 @@ async function main() {
   const cloudBaseUrl = `http://127.0.0.1:${cloudAddress.port}/api/auth`;
 
   try {
-    const badUrl = await request(cloudBaseUrl, '/setup/initialize', {
+    // GULF POS hard block: setup ignores client-supplied cloud fields entirely —
+    // a cloud_sync_enabled:true request with an invalid URL still succeeds, and
+    // legacy cloud stays off with the default (inert) URL.
+    const enabled = await request(cloudBaseUrl, '/setup/initialize', {
       method: 'POST',
       body: JSON.stringify({
         name: 'Cloud Owner',
@@ -540,46 +545,21 @@ async function main() {
       }),
     });
     assert.equal(
-      badUrl.status,
-      400,
-      'an invalid cloud server URL is rejected when cloud sync is enabled',
-    );
-    assert.equal(count('users'), 0, 'no owner is created when the cloud server URL is invalid');
-    console.log('   ✓ setup rejects an invalid cloud server URL when cloud sync is enabled');
-
-    const enabled = await request(cloudBaseUrl, '/setup/initialize', {
-      method: 'POST',
-      body: JSON.stringify({
-        name: 'Cloud Owner',
-        email: 'cloud-owner@example.com',
-        password: 'TestPass123',
-        business_type: 'restaurant',
-        setup_profile: 'empty',
-        service_model: 'qsr',
-        terms_accepted: true,
-        country: 'US',
-        owner_approval_pin: '5678',
-        owner_approval_pin_confirmation: '5678',
-        cloud_sync_enabled: true,
-        cloud_server_url: 'https://cloud.example.test/relay',
-      }),
-    });
-    assert.equal(
       enabled.status,
       200,
-      `setup succeeds with a valid custom cloud server URL (got ${enabled.status}, ${JSON.stringify(enabled.data)})`,
+      `setup ignores client-supplied cloud fields under the hard block (got ${enabled.status}, ${JSON.stringify(enabled.data)})`,
     );
     assert.equal(
       setting('cloud_sync_enabled'),
-      '1',
-      'cloud sync is enabled when requested at setup',
+      '0',
+      'a client cannot enable legacy cloud sync at setup',
     );
     assert.equal(
       setting('cloud_server_url'),
-      'https://cloud.example.test/relay',
-      'the custom cloud server URL is persisted, normalized',
+      'https://blue.flopos.com/',
+      'the client-supplied cloud server URL is ignored',
     );
-    console.log('   ✓ setup persists an explicit cloud_sync_enabled + custom cloud_server_url');
+    console.log('   ✓ setup ignores cloud_sync_enabled + cloud_server_url under the hard block');
   } finally {
     await new Promise<void>((resolve) => cloudServer.close(() => resolve()));
   }

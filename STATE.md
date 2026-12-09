@@ -102,3 +102,8 @@ Times before 30 Nov 2026 are approximate (backfilled from reports). Branch: inte
 
 ### 2026-12-09 22:23 — Agent — support-ticket: blocked contract + seam, 117/117 green
 - New section 0 proves the route refuses submissions with 503 'Online support delivery is unavailable in this GULF POS release' and writes no outbox row. Sections 1-11 keep covering validation, redaction and outbox queueing with the block seamed off inside the suite's own Module._load shim (flag-controlled). No production change.
+
+### 2026-12-09 22:24 — Agent — first-run-setup + country-provenance green
+- first-run-setup: expectations updated to the GULF POS contract — production already hardcodes cloud_sync_enabled='0' and consent OFF at setup; suite now proves a client cannot enable legacy cloud or consent through setup fields (cloud_sync_enabled:true + invalid URL is ignored, setup succeeds, cloud stays '0').
+- country-provenance: seamed (block off in-shim) to keep covering the registration payload construction; the register block itself is proven in cloud-deletion-recovery.
+- Legacy-block suite status: 15 of 20 done. Remaining: auth-ui-deterministic, receipt-column-oracle, issue-263-phone-normalization, kds-frontend-conflict, newer-db-downgrade-recovery (sandbox env).
