@@ -114,3 +114,6 @@ Times before 30 Nov 2026 are approximate (backfilled from reports). Branch: inte
 - receipt-column-oracle: golden fixture regenerated via the sanctioned RECEIPT_COLUMN_GOLDEN=write path; diff is the branding line only and max widths went DOWN (36→33, 43→42 cells) — no reflow risk.
 - issue-263-phone-normalization: seamed (phone validation/privacy coverage preserved; block proven elsewhere).
 - Remaining of the 20: newer-db-downgrade-recovery (sandbox env: Electron getPrimaryDisplay mock missing).
+
+### 2026-12-09 22:27 — Agent — newer-db-downgrade-recovery green (20/20)
+- main/index.ts: fitMainWindowToWorkArea call guarded — `screen` is undefined in headless/E2E electron shims; falls back to createMainWindow defaults. Backend+frontend tsc clean. All 20 legacy-block suites now green; the one earlier "env issue" attribution was wrong, it was this regression.

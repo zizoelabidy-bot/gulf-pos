@@ -848,7 +848,12 @@ function createWindow(): void {
   }
   const initialIsDark = resolveInitialIsDark(themeMode, nativeTheme.shouldUseDarkColors);
   currentEffectiveIsDark = initialIsDark;
-  const windowFit = fitMainWindowToWorkArea(screen.getPrimaryDisplay().workAreaSize);
+  // `screen` is unavailable in headless/E2E harnesses and some test shims;
+  // fall back to createMainWindow's defaults there.
+  const windowFit =
+    screen && typeof screen.getPrimaryDisplay === 'function'
+      ? fitMainWindowToWorkArea(screen.getPrimaryDisplay().workAreaSize)
+      : undefined;
   const createdWindow = createMainWindow(
     BrowserWindow,
     path.join(__dirname, 'preload.js'),
@@ -858,14 +863,14 @@ function createWindow(): void {
     // Hidden windows are throttled by Chromium; the native E2E harness still
     // needs live timers and WebSocket traffic from a window it never shows.
     {
-      ...(({ shouldMaximize: _s, ...fit }) => fit)(windowFit),
+      ...(windowFit ? (({ shouldMaximize: _s, ...fit }) => fit)(windowFit) : {}),
       ...(process.env.FLO_E2E_HIDDEN_WINDOW === '1'
         ? { webPreferences: { backgroundThrottling: false } }
         : {}),
     },
   );
   mainWindow = createdWindow;
-  if (windowFit.shouldMaximize && process.env.FLO_E2E_HIDDEN_WINDOW !== '1') {
+  if (windowFit?.shouldMaximize && process.env.FLO_E2E_HIDDEN_WINDOW !== '1') {
     createdWindow.once('ready-to-show', () => {
       if (!createdWindow.isDestroyed() && !createdWindow.isMaximized()) createdWindow.maximize();
     });
