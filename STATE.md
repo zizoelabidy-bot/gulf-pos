@@ -26,3 +26,7 @@ Times before 30 Nov 2026 are approximate (backfilled from reports). Branch: inte
 - Relay order page does not show tax if a store sets tax above 0.
 - Website orders are cash only.
 - No aggregator connected. Nothing submitted to any company.
+
+### 2026-12-09 20:03 — Agent — Remaining Flo strings removed (status screen, titles, errors)
+- What: status-messages.ts (126 mentions across ~28 languages) now reads GULF POS; KDS window title; frontend-not-built page; two restore error strings; matching test expectations updated. Live: no (repo only). Remaining: [Flo] log prefixes are developer diagnostics only, referenced by tests; left intentionally.
+- Verified: tsc; status-messages; printer 441/441; printer-zero-setup-api; titlebar-window-options; restore-managed-path; database-tools-api 312/312; windows-backup-unlink-ebusy 19/19.
