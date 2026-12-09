@@ -124,3 +124,6 @@ Times before 30 Nov 2026 are approximate (backfilled from reports). Branch: inte
 
 ### 2026-12-09 22:31 — Agent — installer checklist updated to post-1.7.0 state
 - docs/guides/installer-preflight-checklist.md: records the completed 1.7.0 build (run IDs, size, sha256) and becomes the 1.7.1 pre-flight (spec prepared, not dispatched; delta listed). Not live.
+
+### 2026-12-09 22:31 — Agent — version 1.7.1 for CI build (owner go-ahead via parent 22:30)
+- package.json version 1.7.0 → 1.7.1. Delta vs 1.7.0: cloud-sync hardening entry blocks, headless screen guard, 20/20 legacy-block suites green, AR demo script + receipt samples. CI build dispatched on this commit; unsigned NSIS, SmartScreen expected.
