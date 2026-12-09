@@ -6307,7 +6307,7 @@ export function restoreBackup(
         backupSchemaVersion: 0,
         currentSchemaVersion: getCurrentSchemaVersion(),
         tablesRestored: 0,
-        error: 'Restore source is not a readable Flo database file',
+        error: 'Restore source is not a readable GULF POS database file',
       };
     }
 

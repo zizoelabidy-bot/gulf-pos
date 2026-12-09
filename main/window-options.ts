@@ -162,7 +162,7 @@ export function getPopupWindowOptions(isBlank: boolean): BrowserWindowConstructo
   return {
     width: isBlank ? 800 : 1280,
     height: isBlank ? 600 : 800,
-    title: isBlank ? 'Print Receipt' : 'Flo - Kitchen Display',
+    title: isBlank ? 'Print Receipt' : 'GULF POS - Kitchen Display',
     autoHideMenuBar: isBlank,
     webPreferences: {
       contextIsolation: true,
@@ -175,7 +175,7 @@ export function getKdsWindowOptions(): BrowserWindowConstructorOptions {
   return {
     width: 1200,
     height: 800,
-    title: 'Flo - Kitchen Display',
+    title: 'GULF POS - Kitchen Display',
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
