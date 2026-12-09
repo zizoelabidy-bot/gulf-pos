@@ -117,3 +117,7 @@ Times before 30 Nov 2026 are approximate (backfilled from reports). Branch: inte
 
 ### 2026-12-09 22:27 — Agent — newer-db-downgrade-recovery green (20/20)
 - main/index.ts: fitMainWindowToWorkArea call guarded — `screen` is undefined in headless/E2E electron shims; falls back to createMainWindow defaults. Backend+frontend tsc clean. All 20 legacy-block suites now green; the one earlier "env issue" attribution was wrong, it was this regression.
+
+### 2026-12-09 22:30 — Agent — Arabic demo script + sample receipt PDFs
+- docs/guides/owner-demo-script-ar.md: 5-minute live demo walkthrough in Arabic (per-minute beats, expected Q&A with honest simulator-only answers for delivery apps and Tap, demo-data disclosure).
+- docs/samples/receipts-ar/: two Arabic RTL receipt PDFs (dine-in BILL-2001, takeaway BILL-2003) rendered with the app's own generateBillHtml browser template at thermal 80mm, Arabic locale, from the fictional Al Safina dataset. Not live.
