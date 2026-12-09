@@ -12,6 +12,17 @@ Windows desktop, offline-first POS for restaurants, cafes and fast food. Arabic 
 - Releases: https://github.com/zizoelabidy-bot/gulf-pos/releases
 - Release notes: `docs/release-notes/`
 
+## Quick start
+
+New to GULF POS? These guides get a restaurant from box to first day:
+
+1. [Install on Windows](docs/guides/install-windows.md) — step-by-step installer guide (English + العربية).
+2. [First-install test plan](docs/guides/windows-first-install-test-plan.md) — 20-minute check that everything works on a new machine.
+3. [دليل الكاشير](docs/guides/cashier-manual-ar.md) — cashier manual in Arabic.
+4. [دليل شاشة المطبخ](docs/guides/kds-manual-ar.md) — kitchen display (KDS) manual in Arabic.
+
+More in `docs/guides/`: receipt/KOT print review, data safety (backup/restore), licensing test runbook, online ordering gateway, delivery-app aggregators.
+
 ## Development
 ```
 npm ci
