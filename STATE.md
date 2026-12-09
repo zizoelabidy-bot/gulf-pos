@@ -82,3 +82,6 @@ Times before 30 Nov 2026 are approximate (backfilled from reports). Branch: inte
 
 ### 2026-12-09 21:44 — Agent — cloud-account-status moved to the blocked contract
 - Suite now pins the hard block for cloud account/deletion routes: deletion status refresh (cancelled/rejected/explicit) returns 502 with ZERO upstream calls and no state change; account status answers locally with cloud_account_available=false and no fetch; updateEmailPreferences and getDeletionRequestStatus({allowRemote:true}) reject before any fetch. Test-only change; production untouched.
+
+### 2026-12-09 21:58 — Agent — CI installer build go-ahead (owner, voice 21:57, via Ops)
+- Owner approved the GitHub CI Windows installer build (unsigned; SmartScreen warning expected and documented). Version set to 1.7.0 for the first review installer (branch is integration/gulf-pos-1.7-review). Triggering workflow gulf-windows-build on this push.

@@ -1,6 +1,6 @@
 {
   "name": "gulf-pos",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "description": "GULF POS - Enterprise Restaurant Point of Sale & Management System. Powered by GULF CCTV - Smart System Solutions.",
   "engines": {
     "node": ">=22.12.0"
@@ -637,7 +637,7 @@
       "desktop": {
         "entry": {
           "Name": "GULF POS",
-          "Comment": "GULF POS — Restaurant Management System",
+          "Comment": "GULF POS \u2014 Restaurant Management System",
           "GenericName": "Point of Sale",
           "Keywords": "pos;point of sale;restaurant;cafe;billing;invoice;",
           "StartupWMClass": "flo-desktop"
