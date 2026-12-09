@@ -40,7 +40,7 @@ Module._load = function (request: string, parent: unknown, isMain: boolean) {
       isLegacyCloudBlocked: () => false,
       isOfflineMode: () => process.env.FLO_MATRIX_OFFLINE === '1',
       assertOnlineAllowed: () => {},
-      getOfflineModeAbortSignal: () => undefined,
+      getOfflineModeAbortSignal: () => new AbortController().signal,
       onOfflineModeEnabled: () => () => {},
     };
   }
@@ -725,6 +725,10 @@ async function main() {
   setSetting(db, 'cloud_server_url', 'https://example.invalid');
   setSetting(db, 'cloud_registration_status', 'registered');
   setSetting(db, 'cloud_services_disabled_by_user', 'false');
+  // GULF POS defaults diagnostics_consent to 'false' on fresh installs, which the
+  // consent migration turns into a pending sync; this scenario is a reconciled store.
+  setSetting(db, 'diagnostics_consent_sync_pending', 'false');
+  setSetting(db, 'diagnostics_consent_remote_initialized', 'true');
   const priorSignedFetch = (cloudSync as any).signedFetch;
   const signedReportBodies: string[] = [];
   const signedStatuses = [429, 503];

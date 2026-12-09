@@ -35,7 +35,7 @@ Module._load = function (request: string, parent: unknown, isMain: boolean) {
       isLegacyCloudBlocked: () => false,
       isOfflineMode: () => process.env.FLO_MATRIX_OFFLINE === '1',
       assertOnlineAllowed: () => {},
-      getOfflineModeAbortSignal: () => undefined,
+      getOfflineModeAbortSignal: () => new AbortController().signal,
       onOfflineModeEnabled: () => () => {},
     };
   }

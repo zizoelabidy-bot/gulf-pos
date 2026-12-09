@@ -31,7 +31,7 @@ Module._load = function (request: string) {
       isLegacyCloudBlocked: () => false,
       isOfflineMode: () => process.env.FLO_MATRIX_OFFLINE === '1',
       assertOnlineAllowed: () => {},
-      getOfflineModeAbortSignal: () => undefined,
+      getOfflineModeAbortSignal: () => new AbortController().signal,
       onOfflineModeEnabled: () => () => {},
     };
   }
@@ -93,6 +93,8 @@ async function mainTest(): Promise<void> {
   process.env.FLO_POSTHOG_DEV = '1';
   Object.defineProperty(process, 'type', { value: 'browser', configurable: true });
   initDatabase();
+  // GULF POS defaults diagnostics_consent to 'false' on fresh installs (owner privacy default); this suite exercises an opted-in install.
+  setSetting('diagnostics_consent', 'true');
   setSetting('posthog_host', 'https://us.i.posthog.com');
   setSetting('posthog_project_token', 'phc_test');
   // Usage stays off, so only the diagnostics consent can let this event out.
