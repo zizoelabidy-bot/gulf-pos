@@ -46,3 +46,6 @@ Times before 30 Nov 2026 are approximate (backfilled from reports). Branch: inte
 
 ### 2026-12-09 20:08 — Agent — Arabic sales sheet
 - What: docs/guides/sales-sheet-ar.md, features verified in code only, no price, honest caveats. Live: no (repo only).
+
+### 2026-12-09 20:10 — Agent — First-install smoke run: 10/10 PASS
+- What: scripts/demo/smoke-first-install.cjs — real app stack in clean temp profile: init, wizard precondition, demo seed, cashier login, order->KDS, print to virtual printer, auto-backup (gulf-backup-*.db), restore read. 10/10 pass. Windows installer step untested (no artifact; CI build needs owner go-ahead). Live: no (repo only).
