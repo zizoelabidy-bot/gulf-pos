@@ -1926,6 +1926,9 @@ export class CloudSyncService {
 
   async deleteCloudData(signal?: AbortSignal): Promise<Record<string, unknown>> {
     throwIfRequestAborted(signal);
+    // GULF POS hard-blocks legacy cloud: reject before touching deletion state.
+    if (isLegacyCloudBlocked())
+      throw new CloudRequestError('GULF POS cloud services are not available in this release', 503);
     if (this.cloudDeletionInProgress) throw new Error('Cloud deletion already in progress');
     const currentSettings = this.readSettings(getDatabase());
     if (
@@ -2073,6 +2076,13 @@ export class CloudSyncService {
           status: settings.cloud_deletion_status || 'pending',
         };
       }
+      // GULF POS hard-blocks legacy cloud: reject before any remote call so the
+      // failure handler below cannot rewrite the local deletion state.
+      if (isLegacyCloudBlocked())
+        throw new CloudRequestError(
+          'GULF POS cloud services are not available in this release',
+          503,
+        );
       const serverUrl = normalizeCloudServerUrl(
         settings.cloud_server_url || DEFAULT_CLOUD_SERVER_URL,
       );
@@ -2121,7 +2131,11 @@ export class CloudSyncService {
       }
       return data;
     }, options.signal).catch((error) => {
-      if (!this.cloudDeletionInProgress && !this.shutdownRequested) {
+      if (
+        !(error instanceof CloudRequestError && error.status === 503 && isLegacyCloudBlocked()) &&
+        !this.cloudDeletionInProgress &&
+        !this.shutdownRequested
+      ) {
         this.upsertSettings({
           cloud_deletion_status: 'failed',
           cloud_deletion_outcome: 'unknown',

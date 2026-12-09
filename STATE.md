@@ -85,3 +85,7 @@ Times before 30 Nov 2026 are approximate (backfilled from reports). Branch: inte
 
 ### 2026-12-09 21:58 — Agent — CI installer build go-ahead (owner, voice 21:57, via Ops)
 - Owner approved the GitHub CI Windows installer build (unsigned; SmartScreen warning expected and documented). Version set to 1.7.0 for the first review installer (branch is integration/gulf-pos-1.7-review). Triggering workflow gulf-windows-build on this push.
+
+### 2026-12-09 21:59 — Agent — cloud-deletion-recovery rewritten to the blocked contract + 2 production hardening lines
+- Production (owner's hard-block decision, 3-line changes): deleteCloudData now rejects at entry with the blocked 503 (previously it mutated deletion state and only failed at the blocked fetch); getDeletionRequestStatus(allowRemote) rejects before any remote call and its failure handler no longer rewrites local deletion state for blocked 503s. tsc clean; cloud-account-status still green.
+- Suite rewritten: proves deleteCloudData/register/testConnection/remote status refresh reject with zero outbound calls and no state change; local deletion tracking stays readable with allowRemote:false.

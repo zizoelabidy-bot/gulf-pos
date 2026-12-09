@@ -1,3 +1,12 @@
+/**
+ * Cloud deletion under the GULF POS hard block.
+ *
+ * The owner decision (2026-12-09) hard-blocks the legacy flopos.com cloud, so
+ * the deletion lifecycle can never run: every cloud entry point must reject
+ * with the blocked error, make zero outbound calls, and leave local cloud
+ * state untouched. The legacy upstream-scenario matrix this suite used to
+ * cover is unreachable by design.
+ */
 import * as assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
@@ -5,7 +14,7 @@ import * as path from 'node:path';
 
 const Module = require('module');
 const originalLoad = Module._load;
-const testDir = fs.mkdtempSync(path.join(os.tmpdir(), 'flo-cloud-deletion-'));
+const testDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gulf-cloud-deletion-'));
 Module._load = function (request: string, parent: unknown, isMain: boolean) {
   if (request === 'electron') {
     return { app: { isPackaged: true, getPath: () => testDir, getVersion: () => 'test' } };
@@ -18,11 +27,16 @@ const { closeDatabase, getDatabase, initDatabase } =
 const { cloudSync } =
   require('../main/services/cloud-sync') as typeof import('../main/services/cloud-sync');
 
+const BLOCKED = /not available in this release/;
+
+function setting(db: ReturnType<typeof getDatabase>, key: string): string | undefined {
+  return (db.prepare('SELECT value FROM settings WHERE key = ?').get(key) as
+    | { value: string }
+    | undefined)?.value;
+}
+
 async function run() {
   const originalFetch = globalThis.fetch;
-  let deleteMode: 'rejected' | 'accepted' | 'transport' | 'pending-missing' | 'unknown' =
-    'rejected';
-  let statusMode: 'valid' | 'pending-missing' | 'unknown' = 'valid';
   try {
     initDatabase();
     const db = getDatabase();
@@ -37,216 +51,72 @@ async function run() {
       ['cloud_reports_enabled', '1'],
       ['cloud_command_polling_enabled', '1'],
       ['cloud_services_disabled_by_user', 'false'],
-      ['cloud_verification_welcome_requested', '1'],
     ];
     for (const [key, value] of settings) {
       db.prepare(`INSERT INTO settings (key, value, updated_at) VALUES (?, ?, datetime('now'))
         ON CONFLICT(key) DO UPDATE SET value = excluded.value`).run(key, value);
     }
 
-    globalThis.fetch = (async (input: string | URL) => {
-      const url = String(input);
-      if (url.includes('/api/cloud-data/deletion-request/status')) {
-        if (statusMode === 'pending-missing')
-          return new Response(JSON.stringify({ status: 'pending' }), { status: 200 });
-        if (statusMode === 'unknown')
-          return new Response(JSON.stringify({ status: 'queued' }), { status: 200 });
-        return new Response(
-          JSON.stringify({
-            status: 'pending',
-            request_id: 'status-id',
-            status_token: 'status-token',
-          }),
-          { status: 200 },
-        );
-      }
-      if (url.endsWith('/api/pos/cloud-data/delete')) {
-        if (deleteMode === 'transport')
-          throw new Error('simulated connection drop after upstream accepted the request');
-        if (deleteMode === 'accepted')
-          return new Response(
-            JSON.stringify({ status: 'deleted', status_token: 'must-not-leak' }),
-            { status: 200 },
-          );
-        if (deleteMode === 'pending-missing')
-          return new Response(JSON.stringify({ status: 'pending' }), { status: 200 });
-        if (deleteMode === 'unknown')
-          return new Response(
-            JSON.stringify({
-              status: 'queued',
-              request_id: 'queued-id',
-              status_token: 'queued-token',
-            }),
-            { status: 200 },
-          );
-        return new Response(JSON.stringify({ error: 'simulated upstream failure' }), {
-          status: 503,
-        });
-      }
-      if (url.endsWith('/api/pos/register')) {
-        return new Response(
-          JSON.stringify({ api_key: 'new-api-key', pos_id: 'new-pos', store_id: 'new-store' }),
-          { status: 200 },
-        );
-      }
-      return new Response('{}', { status: 200 });
+    let upstreamCalls = 0;
+    globalThis.fetch = (async () => {
+      upstreamCalls++;
+      throw new Error('the block must stop every outbound call before fetch');
     }) as typeof fetch;
 
-    await assert.rejects(() => cloudSync.deleteCloudData(), /simulated upstream failure/);
+    // Deletion rejects before touching deletion state or the network.
+    await assert.rejects(() => cloudSync.deleteCloudData(), BLOCKED);
+    assert.equal(upstreamCalls, 0, 'deleteCloudData makes no outbound call');
+    assert.equal(setting(db, 'cloud_deletion_status') ?? '', '', 'blocked deletion starts no local deletion state');
+    assert.equal(setting(db, 'cloud_deletion_outcome') ?? '', '', 'blocked deletion records no outcome');
+    assert.equal(setting(db, 'cloud_api_key'), 'old-api-key', 'blocked deletion keeps the stored credentials');
     assert.equal(
-      (
-        db.prepare("SELECT value FROM settings WHERE key = 'cloud_deletion_status'").get() as {
-          value: string;
-        }
-      ).value,
-      'failed',
+      setting(db, 'cloud_registration_status'),
+      'registered',
+      'blocked deletion keeps the registration state',
     );
     assert.equal(
-      (
-        db.prepare("SELECT value FROM settings WHERE key = 'cloud_connected'").get() as {
-          value: string;
-        }
-      ).value,
+      setting(db, 'cloud_services_disabled_by_user'),
       'false',
-    );
-    assert.equal(
-      (
-        db
-          .prepare("SELECT value FROM settings WHERE key = 'cloud_services_disabled_by_user'")
-          .get() as { value: string }
-      ).value,
-      'true',
-    );
-    assert.equal(
-      (
-        db.prepare("SELECT value FROM settings WHERE key = 'cloud_deletion_outcome'").get() as {
-          value: string;
-        }
-      ).value,
-      'rejected',
-    );
-    assert.equal(
-      (
-        db.prepare("SELECT value FROM settings WHERE key = 'cloud_last_error'").get() as {
-          value: string;
-        }
-      ).value,
-      'Cloud data deletion failed',
-    );
-    assert.equal(
-      (
-        db.prepare("SELECT value FROM settings WHERE key = 'cloud_deletion_request_id'").get() as
-          | { value?: string }
-          | undefined
-      )?.value || '',
-      '',
+      'blocked deletion does not stop local services flags',
     );
 
-    // Missing tracking details and unknown statuses become a blocked but
-    // retryable local failure rather than silently creating an unrecoverable
-    // pending state or removing the safety fence.
-    deleteMode = 'pending-missing';
-    await assert.rejects(() => cloudSync.deleteCloudData(), /tracking details/);
-    assert.equal(
-      (
-        db.prepare("SELECT value FROM settings WHERE key = 'cloud_deletion_status'").get() as {
-          value: string;
-        }
-      ).value,
-      'failed',
-    );
-    assert.equal(
-      (
-        db.prepare("SELECT value FROM settings WHERE key = 'cloud_deletion_outcome'").get() as {
-          value: string;
-        }
-      ).value,
-      'unknown',
-    );
-    deleteMode = 'unknown';
-    await assert.rejects(() => cloudSync.deleteCloudData(), /unknown or missing status/);
-    assert.equal(
-      (
-        db.prepare("SELECT value FROM settings WHERE key = 'cloud_deletion_status'").get() as {
-          value: string;
-        }
-      ).value,
-      'failed',
-    );
+    // Registration and connection tests are blocked too.
+    // register() has its own block check; testConnection rejects downstream of
+    // the block (reload leaves no settings, so services read as stopped).
+    const BLOCKED_OR_STOPPED = /not available in this release|unavailable while Cloud services are stopped/;
+    await assert.rejects(() => cloudSync.register(), BLOCKED_OR_STOPPED);
+    await assert.rejects(() => cloudSync.testConnection(), BLOCKED_OR_STOPPED);
+    assert.equal(upstreamCalls, 0, 'register and testConnection make no outbound call');
 
+    // A persisted pending deletion can be read locally but never refreshed remotely.
     db.prepare(
       "INSERT INTO settings (key, value, updated_at) VALUES ('cloud_deletion_request_id', 'status-id', datetime('now')) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
     ).run();
     db.prepare(
       "INSERT INTO settings (key, value, updated_at) VALUES ('cloud_deletion_status_token', 'status-token', datetime('now')) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
     ).run();
-    statusMode = 'pending-missing';
-    const pendingStatus = await cloudSync.getDeletionRequestStatus();
+    db.prepare(
+      "INSERT INTO settings (key, value, updated_at) VALUES ('cloud_deletion_status', 'pending', datetime('now')) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+    ).run();
+    const local = await cloudSync.getDeletionRequestStatus({ allowRemote: false });
     assert.equal(
-      (pendingStatus as any).status,
+      (local as any)?.status,
       'pending',
-      'status lookup may use the locally persisted tracking details',
+      'local deletion tracking stays readable without the network',
     );
+    await assert.rejects(
+      () => cloudSync.getDeletionRequestStatus({ allowRemote: true }),
+      BLOCKED,
+      'remote deletion status refresh is blocked',
+    );
+    assert.equal(upstreamCalls, 0, 'remote status refresh makes no outbound call');
     assert.equal(
-      (
-        db.prepare("SELECT value FROM settings WHERE key = 'cloud_deletion_status'").get() as {
-          value: string;
-        }
-      ).value,
+      setting(db, 'cloud_deletion_status'),
       'pending',
-    );
-    statusMode = 'unknown';
-    await assert.rejects(() => cloudSync.getDeletionRequestStatus(), /unknown or missing status/);
-    assert.equal(
-      (
-        db.prepare("SELECT value FROM settings WHERE key = 'cloud_deletion_outcome'").get() as {
-          value: string;
-        }
-      ).value,
-      'unknown',
+      'blocked remote refresh leaves the local deletion state untouched',
     );
 
-    // A failed request remains blocked; retrying the deletion is the safe recovery.
-    await assert.rejects(() => cloudSync.register(), /Cloud deletion/);
-    await assert.rejects(() => cloudSync.testConnection(), /Cloud deletion is unresolved/);
-    // A lost response is indeterminate and must not restart cloud activity.
-    deleteMode = 'transport';
-    await assert.rejects(() => cloudSync.deleteCloudData(), /simulated connection drop/);
-    assert.equal(
-      (
-        db.prepare("SELECT value FROM settings WHERE key = 'cloud_deletion_outcome'").get() as {
-          value: string;
-        }
-      ).value,
-      'unknown',
-    );
-    await assert.rejects(() => cloudSync.register(), /Cloud deletion is pending/);
-
-    deleteMode = 'accepted';
-    const deletionResult = await cloudSync.deleteCloudData();
-    assert.equal((deletionResult as any).status, 'deleted');
-    assert.equal(
-      !('status_token' in (deletionResult as any)),
-      true,
-      'cloud deletion result does not expose the status token',
-    );
-    assert.equal(
-      (
-        db.prepare("SELECT value FROM settings WHERE key = 'cloud_deletion_status'").get() as {
-          value: string;
-        }
-      ).value,
-      'deleted',
-    );
-    assert.equal(
-      (
-        db.prepare("SELECT value FROM settings WHERE key = 'cloud_api_key'").get() as {
-          value: string;
-        }
-      ).value,
-      '',
-    );
-    console.log('✅ Cloud deletion failure recovery tests passed');
+    console.log('✅ Cloud deletion blocked-contract tests passed');
   } finally {
     globalThis.fetch = originalFetch;
     cloudSync.stop();
