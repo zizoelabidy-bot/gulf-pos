@@ -107,3 +107,10 @@ Times before 30 Nov 2026 are approximate (backfilled from reports). Branch: inte
 - first-run-setup: expectations updated to the GULF POS contract — production already hardcodes cloud_sync_enabled='0' and consent OFF at setup; suite now proves a client cannot enable legacy cloud or consent through setup fields (cloud_sync_enabled:true + invalid URL is ignored, setup succeeds, cloud stays '0').
 - country-provenance: seamed (block off in-shim) to keep covering the registration payload construction; the register block itself is proven in cloud-deletion-recovery.
 - Legacy-block suite status: 15 of 20 done. Remaining: auth-ui-deterministic, receipt-column-oracle, issue-263-phone-normalization, kds-frontend-conflict, newer-db-downgrade-recovery (sandbox env).
+
+### 2026-12-09 22:26 — Agent — last 4 small legacy-block suites green (19/20)
+- auth-ui-deterministic: use-intl mocks gained useLocale (the GULF POS Arabic-aware login page uses it).
+- kds-frontend-conflict: pinned regexes updated to the committed GULF operations UI (gulf-kds-ticket rounded-lg, gulf-toolbar) — the earlier rounded-xl/shadow-sm pins were the pre-rebrand design; the GULF ops UI commits are the intended look.
+- receipt-column-oracle: golden fixture regenerated via the sanctioned RECEIPT_COLUMN_GOLDEN=write path; diff is the branding line only and max widths went DOWN (36→33, 43→42 cells) — no reflow risk.
+- issue-263-phone-normalization: seamed (phone validation/privacy coverage preserved; block proven elsewhere).
+- Remaining of the 20: newer-db-downgrade-recovery (sandbox env: Electron getPrimaryDisplay mock missing).

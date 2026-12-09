@@ -61,7 +61,7 @@ async function run() {
   // ── 2. Restricted staff land on an authorized page ──
   Module._load = function (request: string, parent: unknown, isMain: boolean) {
     if (request === 'next/navigation') return { usePathname: () => '/', useRouter: () => ({}) };
-    if (request === 'use-intl') return { useTranslations: () => () => '' };
+    if (request === 'use-intl') return { useTranslations: () => () => '', useLocale: () => 'en' };
     if (request === '@/store/auth') return { useAuthStore: () => ({}) };
     if (request === '@/lib/api') return {};
     if (request === '@/lib/printer/warnings-toast')
@@ -372,7 +372,7 @@ async function run() {
         return { jsx: jsxElement, jsxs: jsxElement, Fragment: 'Fragment' };
       }
       if (request === 'use-intl') {
-        return { useTranslations: (ns: string) => (key: string) => `${ns}.${key}` };
+        return { useTranslations: (ns: string) => (key: string) => `${ns}.${key}`, useLocale: () => 'en' };
       }
       if (request === 'react-hot-toast') {
         return { __esModule: true, default: { success: () => {}, error: () => {} } };
@@ -1617,6 +1617,7 @@ async function run() {
           if (request === 'use-intl') {
             return {
               useTranslations: (ns: string) => (key: string) => `${ns}.${key}`,
+              useLocale: () => 'en',
             };
           }
           if (request === '@/store/auth') {
@@ -1766,6 +1767,7 @@ async function run() {
           if (request === 'use-intl') {
             return {
               useTranslations: (ns: string) => (key: string) => `${ns}.${key}`,
+              useLocale: () => 'en',
             };
           }
           if (request === '@/hooks/useFormatDate') {
@@ -2637,6 +2639,7 @@ async function run() {
           if (request === 'use-intl') {
             return {
               useTranslations: (ns: string) => (key: string) => `${ns}.${key}`,
+              useLocale: () => 'en',
             };
           }
           if (request === 'react-hot-toast') {

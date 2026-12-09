@@ -15,6 +15,19 @@ Module._load = function (request, parent, isMain) {
       },
     };
   }
+  // GULF POS hard-blocks legacy cloud in production (proven by
+  // tests/support-ticket.test.ts section 0 and
+  // tests/telemetry-delivery.test.ts). This suite covers phone validation and
+  // privacy inside those paths, so the block is stubbed off here.
+  if (request === './offline-mode' || request.endsWith('/services/offline-mode')) {
+    return {
+      isLegacyCloudBlocked: () => false,
+      isOfflineMode: () => process.env.FLO_MATRIX_OFFLINE === '1',
+      assertOnlineAllowed: () => {},
+      getOfflineModeAbortSignal: () => new AbortController().signal,
+      onOfflineModeEnabled: () => () => {},
+    };
+  }
   return originalLoad.apply(this, arguments);
 };
 
