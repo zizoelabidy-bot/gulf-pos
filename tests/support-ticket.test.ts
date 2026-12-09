@@ -12,9 +12,23 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const testDir = fs.mkdtempSync(path.join(os.tmpdir(), 'flo-support-ticket-'));
+// GULF POS hard-blocks legacy cloud in production (proven for this route by the
+// blocked-contract section below). Section 0 runs with the block on; the legacy
+// internal-logic sections then flip the flag off inside this shim so they keep
+// exercising validation, redaction and outbox queueing.
+let blockLegacyCloud = true;
 Module._load = function (request: string, parent: unknown, isMain: boolean) {
   if (request === 'electron') {
     return { app: { isPackaged: true, getPath: () => testDir, getVersion: () => '2.9.5' } };
+  }
+  if (request === './offline-mode' || request.endsWith('/services/offline-mode')) {
+    return {
+      isLegacyCloudBlocked: () => blockLegacyCloud,
+      isOfflineMode: () => process.env.FLO_MATRIX_OFFLINE === '1',
+      assertOnlineAllowed: () => {},
+      getOfflineModeAbortSignal: () => new AbortController().signal,
+      onOfflineModeEnabled: () => () => {},
+    };
   }
   return originalLoad.apply(this, arguments as any);
 };
@@ -56,6 +70,31 @@ async function main() {
   const { baseUrl, server } = await startServer(app);
 
   try {
+    console.log('\n0. GULF POS blocked contract: submissions are refused before queueing');
+    const blockedRes = await api(baseUrl, '/api/support-ticket', {
+      method: 'POST',
+      headers: owner.authHeader,
+      body: {
+        client_ticket_id: '00000000-1111-2222-3333-444444444444',
+        subject: 'Blocked contract check',
+        message: 'This ticket must never be queued while the legacy cloud is blocked.',
+      },
+    });
+    assertEqual(blockedRes.status, 503, 'a well-formed ticket is refused while the cloud is blocked');
+    assertEqual(
+      blockedRes.data.error,
+      'Online support delivery is unavailable in this GULF POS release',
+      'the refusal names the blocked release',
+    );
+    assertEqual(
+      db.prepare('SELECT COUNT(*) AS n FROM support_ticket_outbox').get().n,
+      0,
+      'a refused ticket writes no outbox row',
+    );
+    // Internal-logic sections run with the block seamed off; the block itself is
+    // proven above.
+    blockLegacyCloud = false;
+
     console.log('\n1. Owner submits a ticket — it is queued, not sent, and lands in the outbox');
     const clientTicketId = '11111111-2222-3333-4444-555555555555';
     const createRes = await api(baseUrl, '/api/support-ticket', {

@@ -99,3 +99,6 @@ Times before 30 Nov 2026 are approximate (backfilled from reports). Branch: inte
 - Artifact: GULF-POS-Setup.exe, 147,592,167 bytes, version 1.7.0, unsigned NSIS. SHA256 1ae96ebd3f9e919ab95b82e91529a1e3e98056e14743e6228779ead1a2a5823d (verified vs CI SHA256SUMS.txt). Built from 58f6f925 (the post-dispatch cloud hardening lines are not in it).
 - Drive delivery pending: Drive API caps uploads at 25MB; web-UI upload blocked on saving-browser leases (config-h held by sibling price-read task, config-b by sibling gulfcctv-admin task). Retry wake 22:40 +03. Local copy: /tmp/gulf-artifact/GULF-POS-Setup.exe.
 - Untested on real Windows: SmartScreen flow, first-install wizard, printing, KDS, backup/restore (windows-first-install-test-plan.md).
+
+### 2026-12-09 22:23 — Agent — support-ticket: blocked contract + seam, 117/117 green
+- New section 0 proves the route refuses submissions with 503 'Online support delivery is unavailable in this GULF POS release' and writes no outbox row. Sections 1-11 keep covering validation, redaction and outbox queueing with the block seamed off inside the suite's own Module._load shim (flag-controlled). No production change.
