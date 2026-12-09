@@ -89,3 +89,7 @@ Times before 30 Nov 2026 are approximate (backfilled from reports). Branch: inte
 ### 2026-12-09 21:59 — Agent — cloud-deletion-recovery rewritten to the blocked contract + 2 production hardening lines
 - Production (owner's hard-block decision, 3-line changes): deleteCloudData now rejects at entry with the blocked 503 (previously it mutated deletion state and only failed at the blocked fetch); getDeletionRequestStatus(allowRemote) rejects before any remote call and its failure handler no longer rewrites local deletion state for blocked 503s. tsc clean; cloud-account-status still green.
 - Suite rewritten: proves deleteCloudData/register/testConnection/remote status refresh reject with zero outbound calls and no state change; local deletion tracking stays readable with allowRemote:false.
+
+### 2026-12-09 22:00 — Agent — cloud-password-recovery rewritten to the blocked contract
+- Suite now proves: no URL is trusted for recovery (including the legacy default), isEmailRecoveryAvailable() is false, and requestPasswordReset/getPasswordResetStatus/redeemPasswordReset all reject before any outbound call. Legacy recovery-flow scenarios removed (unreachable under the owner hard block).
+- Cloud family status: cloud-account-status, cloud-deletion-recovery, cloud-password-recovery all green on the blocked contract.
