@@ -30,3 +30,10 @@ Times before 30 Nov 2026 are approximate (backfilled from reports). Branch: inte
 ### 2026-12-09 20:03 — Agent — Remaining Flo strings removed (status screen, titles, errors)
 - What: status-messages.ts (126 mentions across ~28 languages) now reads GULF POS; KDS window title; frontend-not-built page; two restore error strings; matching test expectations updated. Live: no (repo only). Remaining: [Flo] log prefixes are developer diagnostics only, referenced by tests; left intentionally.
 - Verified: tsc; status-messages; printer 441/441; printer-zero-setup-api; titlebar-window-options; restore-managed-path; database-tools-api 312/312; windows-backup-unlink-ebusy 19/19.
+
+### 2026-12-09 20:04 — Agent — KDS Arabic UI pass
+- What: 10 kds.* Arabic mistranslations fixed in ar.json (polling as "opinion poll", bump as "update", column headers, badges); new docs/guides/kds-manual-ar.md kitchen-staff manual. Live: no (repo only).
+- Verified: translations integrity + i18n-audit 92/92 + kds-contract/integration/window-hardening/broadcast-grouping.
+
+### 2026-12-09 20:05 — Agent — README quick-start
+- What: new Quick start section linking install guide, first-install test plan, cashier and KDS Arabic manuals, and the rest of docs/guides. Live: no (repo only).
