@@ -43,3 +43,6 @@ Times before 30 Nov 2026 are approximate (backfilled from reports). Branch: inte
 
 ### 2026-12-09 20:07 — Agent — Sales demo dataset
 - What: scripts/demo/seed-gulf-demo.cjs (fictional Al Safina restaurant, KWD 3 decimals, taxes off, Arabic menu, demo staff PINs, seeded sales) + docs/guides/sales-demo-dataset.md. Smoke-tested against real schema in temp DB. Live: no (repo only).
+
+### 2026-12-09 20:08 — Agent — Arabic sales sheet
+- What: docs/guides/sales-sheet-ar.md, features verified in code only, no price, honest caveats. Live: no (repo only).
