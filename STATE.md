@@ -52,3 +52,6 @@ Times before 30 Nov 2026 are approximate (backfilled from reports). Branch: inte
 
 ### 2026-12-09 20:11 — Agent — Arabic owner FAQ
 - What: docs/guides/faq-ar.md — 10 questions (offline, licence, backup, printers, PINs, updates, multi-device, integrations honesty, SmartScreen, support), all from verified behaviour. Live: no (repo only).
+
+### 2026-12-09 20:14 — Agent — Arabic receipt layout review (task 4/5)
+- What: rendered real Arabic KWD receipt via generateBillHtml and reviewed: RTL, Arabic labels, 3-decimal amounts (Eastern digits default; number_digits=latin setting for Western, consistent across web/thermal/WhatsApp), bidi-isolated LTR phones, gulfcctv.com branding verified as the user's own domain (memory: entities/companies/gulf-tec.md). No defects. Added regression test tests/gulf-ar-receipt-check.test.ts (12/12). Live: no (repo only).
