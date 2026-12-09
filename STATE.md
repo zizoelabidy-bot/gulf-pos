@@ -127,3 +127,9 @@ Times before 30 Nov 2026 are approximate (backfilled from reports). Branch: inte
 
 ### 2026-12-09 22:31 — Agent — version 1.7.1 for CI build (owner go-ahead via parent 22:30)
 - package.json version 1.7.0 → 1.7.1. Delta vs 1.7.0: cloud-sync hardening entry blocks, headless screen guard, 20/20 legacy-block suites green, AR demo script + receipt samples. CI build dispatched on this commit; unsigned NSIS, SmartScreen expected.
+
+### 2026-12-10 00:05 — Agent — order-gateway relay DEPLOYED LIVE (tax-display fix)
+- npx wrangler deploy of order-gateway at cdc0045b (contains 1b2bca01 tax-display fix). Live: https://gulfpos-orders.gulfteccctv.workers.dev — Current Version ID 2618ecb9-673e-4649-8e30-ec520060350a, binding env.DB = D1 gulfpos-orders.
+- Verified live: GET /s/probe serves the order page containing the tax code (taxFils, tax labels EN/AR). Root / 404s by design (page lives at /s/<store_id>).
+- Auth path: Cloudflare API token "wrangler-deploy-gulfpos" (Edit Cloudflare Workers template, gulfteccctv account) created in the dash and rolled once; the value was used for this deploy only and is NOT stored anywhere (roll it again for the next deploy). wrangler OAuth could not complete because the cloud browser's localhost is not the build sandbox.
+- LIVE: yes.
