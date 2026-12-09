@@ -93,3 +93,9 @@ Times before 30 Nov 2026 are approximate (backfilled from reports). Branch: inte
 ### 2026-12-09 22:00 — Agent — cloud-password-recovery rewritten to the blocked contract
 - Suite now proves: no URL is trusted for recovery (including the legacy default), isEmailRecoveryAvailable() is false, and requestPasswordReset/getPasswordResetStatus/redeemPasswordReset all reject before any outbound call. Legacy recovery-flow scenarios removed (unreachable under the owner hard block).
 - Cloud family status: cloud-account-status, cloud-deletion-recovery, cloud-password-recovery all green on the blocked contract.
+
+### 2026-12-09 22:20 — Agent — CI installer build SUCCEEDED (live: no)
+- Workflow gulf-windows-build, run 48380280038: success in ~6 min. Draft validation run also green.
+- Artifact: GULF-POS-Setup.exe, 147,592,167 bytes, version 1.7.0, unsigned NSIS. SHA256 1ae96ebd3f9e919ab95b82e91529a1e3e98056e14743e6228779ead1a2a5823d (verified vs CI SHA256SUMS.txt). Built from 58f6f925 (the post-dispatch cloud hardening lines are not in it).
+- Drive delivery pending: Drive API caps uploads at 25MB; web-UI upload blocked on saving-browser leases (config-h held by sibling price-read task, config-b by sibling gulfcctv-admin task). Retry wake 22:40 +03. Local copy: /tmp/gulf-artifact/GULF-POS-Setup.exe.
+- Untested on real Windows: SmartScreen flow, first-install wizard, printing, KDS, backup/restore (windows-first-install-test-plan.md).
