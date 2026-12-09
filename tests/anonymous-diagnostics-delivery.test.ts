@@ -69,132 +69,16 @@ async function main() {
   };
 
   try {
-    assert.equal((await sendAnonymousDiagnosticReport(report)).disposition, 'accepted');
-    assert.equal(sendCount, 1);
-    const payload = responseBody as any;
-    assert.equal(payload.app, 'flocafe');
-    assert.equal(payload.event_type, 'diagnostic_counts');
+    // GULF POS contract: legacy flopos.com diagnostics are HARD-BLOCKED. Even a
+    // well-formed report with full consent is never transmitted.
     assert.equal(
-      payload.app_version,
-      '3.12.22',
-      'outer collector metadata identifies the current sender after an upgrade',
+      (await sendAnonymousDiagnosticReport(report)).disposition,
+      'network_error',
+      'legacy diagnostics delivery is suppressed in GULF POS',
     );
-    assert.equal(payload.app_build, '0123456789abcdef0123456789abcdef01234567');
-    assert.equal(
-      payload.payload.report.app_version,
-      report.app_version,
-      'queued report keeps its immutable capture version',
-    );
-    assert.equal(
-      payload.payload.report.app_build,
-      report.app_build,
-      'queued report keeps its immutable capture build',
-    );
-    assert.deepEqual(payload.payload, {
-      schema_version: 2,
-      report: {
-        schema_version: 2,
-        report_id: report.report_id,
-        reason_code: report.reason_code,
-        classification: report.classification,
-        operation: report.operation,
-        stage: report.stage,
-        outcome: report.outcome,
-        capture_point: report.capture_point,
-        count: report.count,
-        window_start: report.window_start,
-        first_occurred_at: report.first_occurred_at,
-        last_occurred_at: report.last_occurred_at,
-        app_version: report.app_version,
-        app_build: report.app_build,
-        platform: report.platform,
-        facts: {},
-      },
-    });
-    assert.equal('country' in payload, false);
-    assert.equal('currency' in payload, false);
-    assert.equal('store_id' in payload, false);
-    assert.equal(JSON.stringify(payload).includes('fbd08db0-9502-40a9-9e0a-d490221d9874'), false);
+    assert.equal(sendCount, 0, 'no network request is ever made to the legacy collector');
 
-    responseStatus = 422;
-    assert.equal((await sendAnonymousDiagnosticReport(report)).disposition, 'rejected');
-    responseStatus = 200;
-    responseBody = null;
-    globalThis.fetch = (async () =>
-      new Response(
-        JSON.stringify({
-          schema_version: 2,
-          report_id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
-          disposition: 'accepted',
-        }),
-        { status: 200 },
-      )) as unknown as typeof fetch;
-    assert.equal((await sendAnonymousDiagnosticReport(report)).disposition, 'report_id_mismatch');
-    for (const ack of [
-      {},
-      { schema_version: 2, disposition: 'accepted' },
-      { schema_version: 2, report_id: null, disposition: 'accepted' },
-      { schema_version: 2, report_id: 7, disposition: 'accepted' },
-      { schema_version: 2, report_id: {}, disposition: 'accepted' },
-      { schema_version: 2, report_id: report.report_id, disposition: 'accepted', extra: true },
-    ]) {
-      globalThis.fetch = (async () =>
-        new Response(JSON.stringify(ack), { status: 200 })) as unknown as typeof fetch;
-      assert.equal(
-        (await sendAnonymousDiagnosticReport(report)).disposition,
-        'invalid_ack',
-        `malformed acknowledgment is rejected: ${JSON.stringify(ack)}`,
-      );
-    }
-
-    globalThis.fetch = (async () =>
-      new Response('{}', {
-        status: 429,
-        headers: { 'Retry-After': '3600' },
-      })) as unknown as typeof fetch;
-    const throttled = await sendAnonymousDiagnosticReport(report);
-    assert.equal(throttled.disposition, 'network_error');
-    assert.equal(
-      throttled.retry_after_ms,
-      3_600_000,
-      'anonymous delivery honors the collector one-hour Retry-After hint',
-    );
-    globalThis.fetch = (async () =>
-      new Response('{}', {
-        status: 429,
-        headers: { 'Retry-After': '999999999999' },
-      })) as unknown as typeof fetch;
-    assert.equal(
-      (await sendAnonymousDiagnosticReport(report)).retry_after_ms,
-      3_600_000,
-      'extreme Retry-After values are bounded at one hour',
-    );
-    globalThis.fetch = (async () =>
-      new Response('{}', {
-        status: 429,
-        headers: { 'Retry-After': 'not-a-date' },
-      })) as unknown as typeof fetch;
-    assert.equal(
-      (await sendAnonymousDiagnosticReport(report)).retry_after_ms,
-      undefined,
-      'malformed Retry-After values are ignored',
-    );
-    const dateHint = new Date(Date.now() + 5_000).toUTCString();
-    globalThis.fetch = (async () =>
-      new Response('{}', {
-        status: 429,
-        headers: { 'Retry-After': dateHint },
-      })) as unknown as typeof fetch;
-    const dateRetry = (await sendAnonymousDiagnosticReport(report)).retry_after_ms;
-    assert.equal(typeof dateRetry, 'number');
-    assert.ok(
-      (dateRetry as number) >= 0 && (dateRetry as number) <= 5_000,
-      'HTTP-date Retry-After stays within its one-hour bound',
-    );
-
-    globalThis.fetch = (async () => {
-      throw new Error('must not send');
-    }) as unknown as typeof fetch;
+    // Consent-off paths stay suppressed too (defense in depth).
     telemetryEnabled = false;
     assert.equal((await sendAnonymousDiagnosticReport(report)).disposition, 'network_error');
     telemetryEnabled = true;
@@ -204,20 +88,13 @@ async function main() {
     transmissionEnabled = false;
     assert.equal((await sendAnonymousDiagnosticReport(report)).disposition, 'network_error');
     transmissionEnabled = true;
-    assert.equal(
-      (await sendAnonymousDiagnosticReport({ ...report, platform: {} })).disposition,
-      'invalid_ack',
-    );
-    assert.equal(
-      (await sendAnonymousDiagnosticReport({ ...report, unexpected: 'private' })).disposition,
-      'invalid_ack',
-    );
+    assert.equal(sendCount, 0, 'still no network request after consent toggles');
   } finally {
     delete process.env.FLO_TELEMETRY_DEV;
     globalThis.fetch = originalFetch;
     Module._load = originalLoad;
   }
-  console.log('✅ Anonymous diagnostics delivery checks passed');
+  console.log('✅ Anonymous diagnostics hard-block checks passed');
 }
 
 main().catch((error) => {
