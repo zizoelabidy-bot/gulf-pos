@@ -15,6 +15,7 @@ Times before 30 Nov 2026 are approximate (backfilled from reports). Branch: inte
 | 9 Dec 2026 19:50 | GULF POS agent | Order page tax fix: POS publishes tax_rate with the menu; relay quotes tax (% of items, never the fee) and shows subtotal/tax/fee/total on the order page (AR/EN); order API returns the breakdown. e2e 15/15 incl. tax match; gateway doc docs/guides/online-ordering-gateway.md. NOT deployed to the live relay. | No (branch only) |
 | 9 Dec 2026 19:52 | GULF POS agent | Docs: aggregator integration design/status docs/guides/aggregator-integrations.md (nothing connected, simulator-only, outreach held). | No (docs only) |
 | 9 Dec 2026 19:55 | GULF POS agent | Arabic cashier manual docs/guides/cashier-manual-ar.md (shift, order, discount, split bill, close, Z report). Fixed 10 AR mistranslations in frontend ar.json (New Order, Checkout, Today's Sales, pay in/out, void reason, held, bill, delivery); translations test passes. | No (branch only) |
+| 9 Dec 2026 19:56 | GULF POS agent | Docs: bilingual Windows install guide docs/guides/install-windows.md (EN+AR; SmartScreen warning stated honestly; updates; backups) and first-install test plan docs/guides/windows-first-install-test-plan.md (17 steps, 20 min, expected result each). | No (docs only) |
 
 ## Not verified
 - POS client against the live relay (not run).
