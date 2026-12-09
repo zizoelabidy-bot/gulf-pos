@@ -12,6 +12,7 @@ Times before 30 Nov 2026 are approximate (backfilled from reports). Branch: inte
 | 30 Nov 2026 07:18 (commit 9d7b540b) | GULF POS agent | POS side of gateway: migration 132, poller, order import, status push, routes, Settings card (AR/EN). Tests pass. | No (branch only) |
 | 30 Nov 2026 07:24 (commit f417ad24) | GULF POS agent | Migration 133: per-store tax rate, default 0 (Kuwait has no VAT in 2026 per cited sources). Local e2e script scripts/docs/e2e-gateway.cjs, 11 of 11 checks passed. | No (branch only) |
 | 9 Dec 2026 17:10 | GULF POS agent | Licensing test runbook: docs/guides/licensing-test-runbook.md (activate / raise limit / revoke / forged key, live-worker steps, safety rules). license-server unit tests re-run, pass. | No (docs only) |
+| 9 Dec 2026 19:50 | GULF POS agent | Order page tax fix: POS publishes tax_rate with the menu; relay quotes tax (% of items, never the fee) and shows subtotal/tax/fee/total on the order page (AR/EN); order API returns the breakdown. e2e 15/15 incl. tax match; gateway doc docs/guides/online-ordering-gateway.md. NOT deployed to the live relay. | No (branch only) |
 
 ## Not verified
 - POS client against the live relay (not run).

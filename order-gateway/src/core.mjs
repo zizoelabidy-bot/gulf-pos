@@ -47,7 +47,12 @@ export function priceWebOrder(menu, input) {
     fee = Math.round(Number(d.fee || 0) * 1000);
     if (d.min_order && subtotal < Math.round(Number(d.min_order) * 1000)) return { error: 'min_order', message: `Minimum order is ${Number(d.min_order).toFixed(3)} KWD.` };
   } else if (menu.pickup === false) return { error: 'mode', message: 'Pickup is not offered.' };
-  return { lines, subtotal_fils: subtotal, fee_fils: fee, total_fils: subtotal + fee, mode };
+  // Kuwait has no VAT in 2026, so the published rate defaults to 0. When the POS
+  // publishes a per-store rate, tax is a % of item prices, never of the delivery fee.
+  const rawRate = Number(menu.tax_rate);
+  const taxRate = Number.isFinite(rawRate) && rawRate > 0 && rawRate <= 30 ? rawRate : 0;
+  const tax = Math.round(subtotal * taxRate / 100);
+  return { lines, subtotal_fils: subtotal, tax_fils: tax, fee_fils: fee, total_fils: subtotal + tax + fee, mode };
 }
 
 function cleanText(v, max) { return typeof v === 'string' ? v.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max) : ''; }
@@ -122,11 +127,11 @@ export async function handle(request, env, store) {
         ref, mode: priced.mode, payment: 'cash', currency: 'KWD',
         customer: { name, phone, address: priced.mode === 'delivery' ? address : null },
         note: cleanText(b.note, 300) || null,
-        lines: priced.lines, subtotal_fils: priced.subtotal_fils, fee_fils: priced.fee_fils, total_fils: priced.total_fils,
+        lines: priced.lines, subtotal_fils: priced.subtotal_fils, tax_fils: priced.tax_fils, fee_fils: priced.fee_fils, total_fils: priced.total_fils,
       };
       await store.enqueue(storeId, 'web', '{}', JSON.stringify(order));
       await store.setStatus(storeId, ref, 'received');
-      return json(201, { ref, total: priced.total_fils / 1000, payment: 'cash', status: 'received' }, CORS);
+      return json(201, { ref, subtotal: priced.subtotal_fils / 1000, tax: priced.tax_fils / 1000, fee: priced.fee_fils / 1000, total: priced.total_fils / 1000, payment: 'cash', status: 'received' }, CORS);
     }
     mm = path.match(/^\/v1\/shop\/([a-z0-9-]+)\/orders\/([A-Za-z0-9]+)$/);
     if (m === 'GET' && mm) {

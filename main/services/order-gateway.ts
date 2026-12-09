@@ -139,6 +139,9 @@ export function buildMenuSnapshot(): Record<string, unknown> {
     accepting_orders: !!r.accepting_orders,
     pickup: !!r.pickup_enabled,
     delivery: { enabled: !!r.delivery_enabled, fee: r.delivery_fee, min_order: r.min_order },
+    // Per-store tax rate (percent of item prices). Default 0: Kuwait has no VAT in 2026.
+    // The gateway quotes with this rate so the customer sees the same total the POS computes.
+    tax_rate: r.tax_rate ?? 0,
     categories,
   };
 }

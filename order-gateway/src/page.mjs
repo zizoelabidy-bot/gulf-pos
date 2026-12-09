@@ -32,8 +32,8 @@ input,textarea,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
 (function(){
 var STORE=location.pathname.split('/').filter(Boolean)[1]||'';
 var API=location.origin+'/v1/shop/'+encodeURIComponent(STORE);
-var T={en:{title:'Order online',review:'Review order',place:'Place order',name:'Your name',phone:'Phone number',addr:'Delivery address',note:'Note (optional)',mode:'Order type',pickup:'Pickup',delivery:'Delivery',cash:'Payment: cash on delivery or pickup. No online payment.',empty:'Add items to continue.',total:'Total',your:'Your details',closed:'Online ordering is closed right now.',done:'Order received. Your reference is',keep:'Keep this reference. The restaurant will confirm by phone if needed.',add:'Add',na:'Unavailable',fee:'Delivery fee',bad:'Something went wrong. Please try again.'},
-ar:{title:'اطلب أونلاين',review:'مراجعة الطلب',place:'تأكيد الطلب',name:'الاسم',phone:'رقم الهاتف',addr:'عنوان التوصيل',note:'ملاحظة (اختياري)',mode:'نوع الطلب',pickup:'استلام من المطعم',delivery:'توصيل',cash:'الدفع: نقداً عند الاستلام أو التوصيل. لا يوجد دفع إلكتروني.',empty:'أضف أصنافاً للمتابعة.',total:'الإجمالي',your:'بياناتك',closed:'الطلب أونلاين متوقف حالياً.',done:'تم استلام طلبك. رقم الطلب',keep:'احتفظ برقم الطلب. سيتصل بك المطعم عند الحاجة.',add:'إضافة',na:'غير متوفر',fee:'رسوم التوصيل',bad:'حدث خطأ، حاول مرة أخرى.'}};
+var T={en:{title:'Order online',review:'Review order',place:'Place order',name:'Your name',phone:'Phone number',addr:'Delivery address',note:'Note (optional)',mode:'Order type',pickup:'Pickup',delivery:'Delivery',cash:'Payment: cash on delivery or pickup. No online payment.',empty:'Add items to continue.',subtotal:'Subtotal',tax:'Tax',total:'Total',your:'Your details',closed:'Online ordering is closed right now.',done:'Order received. Your reference is',keep:'Keep this reference. The restaurant will confirm by phone if needed.',add:'Add',na:'Unavailable',fee:'Delivery fee',bad:'Something went wrong. Please try again.'},
+ar:{title:'اطلب أونلاين',review:'مراجعة الطلب',place:'تأكيد الطلب',name:'الاسم',phone:'رقم الهاتف',addr:'عنوان التوصيل',note:'ملاحظة (اختياري)',mode:'نوع الطلب',pickup:'استلام من المطعم',delivery:'توصيل',cash:'الدفع: نقداً عند الاستلام أو التوصيل. لا يوجد دفع إلكتروني.',empty:'أضف أصنافاً للمتابعة.',subtotal:'المجموع الفرعي',tax:'الضريبة',total:'الإجمالي',your:'بياناتك',closed:'الطلب أونلاين متوقف حالياً.',done:'تم استلام طلبك. رقم الطلب',keep:'احتفظ برقم الطلب. سيتصل بك المطعم عند الحاجة.',add:'إضافة',na:'غير متوفر',fee:'رسوم التوصيل',bad:'حدث خطأ، حاول مرة أخرى.'}};
 var lang=(navigator.language||'').indexOf('ar')===0?'ar':'en',menu=null,cart={},stage=0;
 var $=function(i){return document.getElementById(i)};
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -41,6 +41,14 @@ function nm(o){return lang==='ar'?(o.name_ar||o.name_en||''):(o.name_en||o.name_
 function money(n){return (n/1000).toFixed(3)+' KWD'}
 function lines(){var out=[];(menu.categories||[]).forEach(function(c){(c.items||[]).forEach(function(i){if(cart[i.id])out.push({it:i,q:cart[i.id]})})});return out}
 function sub(){return lines().reduce(function(a,l){return a+Math.round(l.it.price*1000)*l.q},0)}
+function taxFils(s){var r=Number(menu&&menu.tax_rate);return r>0&&r<=30?Math.round(s*r/100):0}
+function feeFils(){var d=(menu&&menu.delivery)||{};var m=$('mode');return m&&m.value==='delivery'&&d.enabled?Math.round(Number(d.fee||0)*1000):0}
+function grand(){var s=sub();return s+taxFils(s)+feeFils()}
+function uptot(){var t=$('tot');if(!t)return;var s=sub(),x=taxFils(s),f2=feeFils();t.textContent='';
+ t.appendChild(el('div','',T[lang].subtotal+': '+money(s)));
+ if(x>0)t.appendChild(el('div','',T[lang].tax+': '+money(x)));
+ if(f2>0)t.appendChild(el('div','',T[lang].fee+': '+money(f2)));
+ t.appendChild(el('div','',T[lang].total+': '+money(s+x+f2)))}
 function msg(k,cls){var s=$('status');s.textContent='';if(k){var d=el('div','msg '+cls,T[lang][k]||k);s.appendChild(d)}}
 function render(){
  document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
@@ -57,8 +65,9 @@ function render(){
     q.appendChild(mi);q.appendChild(el('span','',String(cart[i.id]||0)));q.appendChild(pl)}
    r.appendChild(q);m.appendChild(r)})});
  var n=lines().length,go=$('go');go.disabled=!n||menu.accepting_orders===false;
- go.textContent=n?(stage?T[lang].place:T[lang].review)+' · '+money(sub()):T[lang].empty;
  var f=$('form');f.style.display=stage?'block':'none';if(stage&&!f.dataset.built){build();f.dataset.built=1}
+ go.textContent=n?(stage?T[lang].place:T[lang].review)+' · '+money(stage?grand():sub()):T[lang].empty;
+ if(stage)uptot()
 }
 function field(id,label,tag,type){var w=el('div');w.appendChild(el('label','',label));var i=document.createElement(tag||'input');i.id=id;if(type)i.type=type;w.appendChild(i);return w}
 function build(){var f=$('form');f.textContent='';
@@ -69,14 +78,15 @@ function build(){var f=$('form');f.textContent='';
  f.appendChild(field('nm',T[lang].name));f.appendChild(field('ph',T[lang].phone,'input','tel'));
  var a=field('ad',T[lang].addr,'textarea');a.id='adw';f.appendChild(a);f.appendChild(field('nt',T[lang].note,'textarea'));
  f.appendChild(el('div','note',T[lang].cash));
- var upd=function(){$('adw').style.display=sel.value==='delivery'?'block':'none'};sel.onchange=upd;upd()}
+ var tot=el('div','note');tot.id='tot';f.appendChild(tot);
+ var upd=function(){$('adw').style.display=sel.value==='delivery'?'block':'none';uptot()};sel.onchange=upd;upd()}
 $('lang').onclick=function(){lang=lang==='ar'?'en':'ar';$('form').dataset.built='';render()};
 $('go').onclick=function(){
  if(!stage){stage=1;render();$('form').scrollIntoView();return}
  var body={mode:$('mode').value,name:$('nm').value,phone:$('ph').value,address:$('ad').value,note:$('nt').value,items:lines().map(function(l){return{id:l.it.id,qty:l.q}})};
  $('go').disabled=true;
  fetch(API+'/orders',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}).then(function(x){
-  if(x.ok){cart={};stage=0;$('form').dataset.built='';$('status').textContent='';var d=el('div','msg ok',T[lang].done+' '+x.j.ref+'. '+T[lang].keep);$('status').appendChild(d);render();window.scrollTo(0,0)}
+  if(x.ok){cart={};stage=0;$('form').dataset.built='';$('status').textContent='';var d=el('div','msg ok',T[lang].done+' '+x.j.ref+'. '+(x.j.total!=null?T[lang].total+': '+Number(x.j.total).toFixed(3)+' KWD. ':'')+T[lang].keep);$('status').appendChild(d);render();window.scrollTo(0,0)}
   else{$('status').textContent='';$('status').appendChild(el('div','msg err',x.j.error||T[lang].bad));$('go').disabled=false;window.scrollTo(0,0)}
  }).catch(function(){msg('bad','err');$('go').disabled=false});
 };

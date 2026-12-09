@@ -48,6 +48,17 @@ Module._load = function (r) { if (r === 'electron') return { app: { isPackaged: 
   const db = getDatabase();
   const po = db.prepare("SELECT * FROM orders WHERE external_order_id = ?").get(o.j.ref);
   ok(!!po && Math.abs(po.total - o.j.total) < 0.0005, `pos order total ${po && po.total} equals customer total ${o.j.total}`);
+  // Tax: with a per-store rate set, the website quote must match the POS total.
+  gw.saveGatewayConfig({ taxRate: 5 });
+  ok((await gw.publishMenu()).ok, 'pos: menu republished with tax rate');
+  const mt = (await rq('GET', '/v1/shop/e2e-test-store/menu')).j;
+  ok(mt.tax_rate === 5, 'relay: public menu carries tax rate');
+  const ot = await rq('POST', '/v1/shop/e2e-test-store/orders', { mode: 'delivery', items: [{ id: it.id, qty: 2 }], name: 'Tax Customer', phone: '+96590000001', address: 'Block 1, Street 2 (demo)' });
+  ok(ot.s === 201 && ot.j.tax > 0, 'shop: taxed order accepted ' + JSON.stringify(ot.j));
+  await gw.pollOnce();
+  const pt = db.prepare("SELECT * FROM orders WHERE external_order_id = ?").get(ot.j.ref);
+  ok(!!pt && Math.abs(pt.total - ot.j.total) < 0.0005 && Math.abs(pt.tax_amount - ot.j.tax) < 0.0005, `tax matches: customer ${ot.j.total} (tax ${ot.j.tax}) = POS ${pt && pt.total} (tax ${pt && pt.tax_amount})`);
+  gw.saveGatewayConfig({ taxRate: 0 });
   db.prepare("UPDATE orders SET status = 'ready' WHERE id = ?").run(po.id);
   ok((await gw.pushStatuses()) >= 1, 'pos: status pushed');
   const s2 = await rq('GET', `/v1/shop/e2e-test-store/orders/${o.j.ref}`);

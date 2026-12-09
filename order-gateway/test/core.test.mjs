@@ -75,6 +75,24 @@ await bad({ mode: 'delivery', address: '' });
 await bad({ mode: 'delivery', address: 'Block 3, Street 4', items: [{ id: 'p1', qty: 1 }] }, 'min_order');
 r = await req('POST', '/v1/shop/cafe-one/orders', { ...good, mode: 'delivery', address: 'Block 3, Street 4, House 5', items: [{ id: 'p1', qty: 2 }] });
 assert.equal(r.status, 201); assert.equal((await r.json()).total, 3.0, 'fee 0.500 added');
+// tax: % of item prices, published with the menu; never on the delivery fee
+await req('PUT', '/v1/pos/menu', { ...menu, tax_rate: 5 }, pos);
+r = await req('POST', '/v1/shop/cafe-one/orders', { ...good, items: [{ id: 'p1', qty: 2 }] });
+assert.equal(r.status, 201); let tj = await r.json();
+assert.equal(tj.subtotal, 2.5); assert.equal(tj.tax, 0.125); assert.equal(tj.fee, 0); assert.equal(tj.total, 2.625);
+pulled = (await (await req('GET', '/v1/pos/pull?limit=10', null, pos)).json()).items;
+const wot = JSON.parse(pulled[pulled.length - 1].body);
+assert.equal(wot.tax_fils, 125); assert.equal(wot.total_fils, 2625);
+r = await req('POST', '/v1/shop/cafe-one/orders', { ...good, mode: 'delivery', address: 'Block 3, Street 4, House 5', items: [{ id: 'p1', qty: 2 }] });
+tj = await r.json();
+assert.equal(tj.tax, 0.125, 'tax on items only'); assert.equal(tj.fee, 0.5); assert.equal(tj.total, 3.125, 'items + tax + fee');
+await req('PUT', '/v1/pos/menu', { ...menu, tax_rate: 45 }, pos);
+r = await req('POST', '/v1/shop/cafe-one/orders', good);
+assert.equal((await r.json()).tax, 0, 'rate above 30 ignored, quote stays tax-free');
+await req('PUT', '/v1/pos/menu', { ...menu, tax_rate: 'abc' }, pos);
+r = await req('POST', '/v1/shop/cafe-one/orders', good);
+assert.equal((await r.json()).tax, 0, 'non-numeric rate ignored');
+await req('PUT', '/v1/pos/menu', menu, pos);
 assert.equal((await req('POST', '/v1/shop/cafe-one/orders', '{not json')).status, 400);
 // closed shop
 await req('PUT', '/v1/pos/menu', { ...menu, accepting_orders: false }, pos);

@@ -54,6 +54,7 @@ assertEqualOrThrow(snap.categories.length, 2, 'two categories');
 assertEqualOrThrow(snap.categories[0].items.length, 2, 'inactive product not published');
 assertEqualOrThrow(snap.categories[1].name_ar, 'مخبوزات', 'arabic name goes to name_ar');
 assertEqualOrThrow(snap.delivery.fee, 0.5, 'delivery fee published');
+assertEqualOrThrow(snap.tax_rate, 0, 'tax rate published (default 0: no VAT in Kuwait)');
 
 // mock gateway
 const calls: any[] = [];
@@ -104,6 +105,7 @@ gw.__setFetchForTests(async (url: string, init: any) => {
   const ot = db.prepare("SELECT * FROM orders WHERE external_order_id = 'WTAX001'").get();
   assertEqualOrThrow(ot.tax_amount, 0.17, 'tax is 5% of items (3.400), not of the fee');
   assertEqualOrThrow(ot.total, 4.07, 'items + tax + delivery fee');
+  assertEqualOrThrow(gw.buildMenuSnapshot().tax_rate, 5, 'menu snapshot carries the tax rate so the website quote matches the POS total');
   gw.saveGatewayConfig({ taxRate: 0 });
   assertEqualOrThrow(db.prepare("SELECT COUNT(*) AS c FROM orders WHERE external_order_id IN ('WBAD789','WBAD790')").get().c, 0, 'unknown product / bad qty make no order');
   const kinds = agg.listEvents(50).map((e: any) => e.kind);
