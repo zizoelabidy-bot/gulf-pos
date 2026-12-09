@@ -65,3 +65,6 @@ Times before 30 Nov 2026 are approximate (backfilled from reports). Branch: inte
 
 ### 2026-12-09 20:38 — Agent — Installer pre-flight checklist
 - What: docs/guides/installer-preflight-checklist.md. Workflow verified (manual dispatch, NSIS unsigned, SHA256, artifact upload). Only hard blocker: owner go-ahead. Open decisions: version string (package.json 1.6.1 vs branch 1.7-review), legacy-cloud test contract. Live: no (repo only).
+
+### 2026-12-09 20:40 — Agent — Legacy-block test contract (started)
+- Decision (owner via Ops): legacy flopos.com cloud/telemetry stays HARD-BLOCKED. Rewrote tests/telemetry-delivery.test.ts and tests/anonymous-diagnostics-delivery.test.ts to prove the block (no fetch ever). Verified no hole: sendAnonymousDiagnosticReport gated via matrixOffline()->isTelemetrySuppressed()->isLegacyCloudBlocked(). Remaining of the 20: posthog-* (5), telemetry-install-provenance, telemetry-leakage-prevention, diagnostic-wire-producer, diagnostics-outbox-bounds, cloud-* (3), support-ticket, country-provenance, first-run-setup, plus smaller: auth-ui-deterministic, receipt-column-oracle, issue-263-phone-normalization, kds-frontend-conflict, newer-db-downgrade-recovery (env). Pattern for logic-heavy suites: mock the block off inside the suite's own Module._load shim (block proven by the two hard-block suites).

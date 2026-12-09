@@ -7,6 +7,20 @@ const os = require('os');
 const path = require('path');
 const testDir = fs.mkdtempSync(path.join(os.tmpdir(), 'flo-diagnostic-wire-'));
 Module._load = function (request: string, parent: unknown, isMain: boolean) {
+  // GULF POS hard-blocks legacy cloud in production; this suite exercises
+  // internal logic, so the block is stubbed off here. The block itself is
+  // proven by tests/telemetry-delivery.test.ts and
+  // tests/anonymous-diagnostics-delivery.test.ts.
+  if (request === './offline-mode' || request.endsWith('/services/offline-mode')) {
+    return {
+      isLegacyCloudBlocked: () => false,
+      isOfflineMode: () => process.env.FLO_MATRIX_OFFLINE === '1',
+      assertOnlineAllowed: () => {},
+      getOfflineModeAbortSignal: () => undefined,
+      onOfflineModeEnabled: () => () => {},
+    };
+  }
+
   if (request === 'electron') {
     return { app: { isPackaged: true, getPath: () => testDir, getVersion: () => '3.12.22' } };
   }

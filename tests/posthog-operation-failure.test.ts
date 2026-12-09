@@ -29,6 +29,20 @@ const clients: RecordedClient[] = [];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 Module._load = function (request: string) {
+  // GULF POS hard-blocks legacy cloud in production; this suite exercises
+  // internal logic, so the block is stubbed off here. The block itself is
+  // proven by tests/telemetry-delivery.test.ts and
+  // tests/anonymous-diagnostics-delivery.test.ts.
+  if (request === './offline-mode' || request.endsWith('/services/offline-mode')) {
+    return {
+      isLegacyCloudBlocked: () => false,
+      isOfflineMode: () => process.env.FLO_MATRIX_OFFLINE === '1',
+      assertOnlineAllowed: () => {},
+      getOfflineModeAbortSignal: () => undefined,
+      onOfflineModeEnabled: () => () => {},
+    };
+  }
+
   if (request === 'electron') {
     return { app: { isPackaged: true, getPath: () => testDir, getVersion: () => '1.2.3' } };
   }
