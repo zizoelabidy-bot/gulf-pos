@@ -133,3 +133,11 @@ Times before 30 Nov 2026 are approximate (backfilled from reports). Branch: inte
 - Verified live: GET /s/probe serves the order page containing the tax code (taxFils, tax labels EN/AR). Root / 404s by design (page lives at /s/<store_id>).
 - Auth path: Cloudflare API token "wrangler-deploy-gulfpos" (Edit Cloudflare Workers template, gulfteccctv account) created in the dash and rolled once; the value was used for this deploy only and is NOT stored anywhere (roll it again for the next deploy). wrangler OAuth could not complete because the cloud browser's localhost is not the build sandbox.
 - LIVE: yes.
+
+### 2026-12-10 09:44 — Agent — LIVE relay end-to-end test PASS (15/15) + live smoke script
+- New scripts/docs/e2e-gateway-live.cjs: same flow as e2e-gateway.cjs but against the DEPLOYED relay (no fetch shim). Admin token read from GULF_ADMIN_TOKEN_FILE, never printed; relay URL overridable via GULF_RELAY_URL.
+- Run: GULF_ADMIN_TOKEN_FILE=<vault copy> node scripts/docs/e2e-gateway-live.cjs --exit — 15/15 PASS against https://gulfpos-orders.gulfteccctv.workers.dev:
+  store create (201), config save, test connection, menu publish, public menu 20 items (Al Safina demo), cash order accepted (ref WMKII7TC, total 3.000 KWD), POS pulled+acked 1, POS total == customer total, tax path (5%: taxed order ref WY7OBCP8 total 3.125 == POS total/tax), tax reset + republish, status push (ready), customer status lookup, wrong token 401.
+- Throwaway demo store on live relay: demo-e2e-1796885067773 (fictional demo data; relay has no delete-store endpoint).
+- Admin token: vault "GULF POS Order Gateway Admin Token", sandbox copy approved by owner 09:43 (Always allow), file deleted after the run.
+- LIVE: yes (writes a demo store + demo orders to the live relay; no customer data, no payment).

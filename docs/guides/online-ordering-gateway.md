@@ -33,6 +33,7 @@ The order gateway (`order-gateway/`) is a thin public relay between customers/ag
 - Relay core: `cd order-gateway && node test/core.test.mjs`
 - POS client: `node tests/run-electron-node-test.cjs tests/order-gateway.test.ts`
 - Local end to end (demo POS + real relay code behind a fetch shim): `npm run build && node scripts/docs/e2e-gateway.cjs --exit`
+- Live end to end (demo POS against the DEPLOYED relay; needs the admin token file): `GULF_ADMIN_TOKEN_FILE=/path/to/token node scripts/docs/e2e-gateway-live.cjs --exit`
 
 The e2e covers the tax path: with a 5% store rate it asserts the taxed customer quote equals the POS order total and tax amount.
 
