@@ -199,8 +199,8 @@ async function runTests() {
     );
     assert.match(
       kanbanMarkup,
-      /rounded-xl bg-card shadow-sm ring-1 ring-border\/50 border-t-4/,
-      'KDS Kanban order cards use elevated ticket surface with border-t-4 status accent',
+      /gulf-kds-ticket rounded-lg bg-card ring-1 ring-border\/50 border-t-4/,
+      'KDS Kanban order cards use the GULF ticket surface with border-t-4 status accent',
     );
     assert.match(
       kanbanMarkup,
@@ -277,8 +277,8 @@ async function runTests() {
     );
     assert.match(
       tabsMarkup,
-      /bg-muted\/50 p-1 rounded-xl inline-flex flex-wrap items-center/,
-      'KDS Tabs view uses modern segmented tab bar',
+      /gulf-toolbar shrink-0 inline-flex flex-wrap items-center/,
+      'KDS Tabs view uses the GULF segmented tab bar',
     );
     assert.match(
       tabsMarkup,
@@ -287,8 +287,8 @@ async function runTests() {
     );
     assert.match(
       tabsMarkup,
-      /rounded-xl bg-card shadow-sm ring-1 ring-border\/50 border-t-4/,
-      'KDS Tabs view order cards use elevated ticket surface with border-t-4 status accent',
+      /gulf-kds-ticket rounded-lg bg-card ring-1 ring-border\/50 border-t-4/,
+      'KDS Tabs view order cards use the GULF ticket surface with border-t-4 status accent',
     );
     assert.match(
       tabsMarkup,

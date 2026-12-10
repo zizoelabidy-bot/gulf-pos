@@ -1305,7 +1305,7 @@ export const SETTINGS_SEARCH_CATALOG: readonly SettingsSearchEntry[] = [
       'usb printer browser',
       'trust certificate',
       'qr code connect device',
-      'flo.local',
+      'gulfpos.local',
       'lan address',
       'wifi connect',
     ],

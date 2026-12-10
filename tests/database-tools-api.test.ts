@@ -190,7 +190,7 @@ const downloadServer = http.createServer(app);
 installHttpShutdownTracking(downloadServer);
 
 function tokenFor(userId: string, role: string): string {
-  return jwt.sign({ userId, email: `${userId}@flo.local`, role }, getJWTSecret(), {
+  return jwt.sign({ userId, email: `${userId}@gulfpos.local`, role }, getJWTSecret(), {
     expiresIn: '1h',
   });
 }
@@ -2720,7 +2720,7 @@ async function runTests() {
     const delegatedManagerId = 'delegated-db-manager-1';
     db.prepare(`
       INSERT OR REPLACE INTO users (id, name, email, password, role, is_active, created_at, updated_at)
-      VALUES (?, 'Delegated DB Manager', 'delegated-manager@flo.local', ?, 'manager', 1, ?, ?)
+      VALUES (?, 'Delegated DB Manager', 'delegated-manager@gulfpos.local', ?, 'manager', 1, ?, ?)
     `).run(delegatedManagerId, bcrypt.hashSync('ManagerPass123', 10), now(), now());
     db.prepare(`
       INSERT OR REPLACE INTO user_permission_overrides (user_id, permission_id, effect, updated_by, created_at, updated_at)
@@ -2776,7 +2776,7 @@ async function runTests() {
               {
                 id: 'rogue-imported-owner',
                 name: 'Rogue Imported Owner',
-                email: 'rogue-owner@flo.local',
+                email: 'rogue-owner@gulfpos.local',
                 password: rogueOwnerHash,
                 pin: '9876',
                 pin_hash: roguePinHash,
@@ -2786,7 +2786,7 @@ async function runTests() {
               {
                 id: 'rogue-imported-manager',
                 name: 'Rogue Imported Manager',
-                email: 'rogue-manager@flo.local',
+                email: 'rogue-manager@gulfpos.local',
                 password: rogueOwnerHash,
                 role: 'manager',
                 is_active: 1,

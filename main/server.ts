@@ -218,7 +218,14 @@ export function startServer(): Promise<void> {
     // Scope the anonymous pre-login route to a body limit far below the
     // general API import limit, so it can't force a large allocation.
     app.use('/api/support-ticket/pre-login', express.json({ limit: '300kb' }));
-    app.use(express.json({ limit: API_JSON_BODY_LIMIT }));
+    app.use(express.json({
+      limit: API_JSON_BODY_LIMIT,
+      verify(req, res, buf) {
+        if (/^\/api\/integrations\/webhook(?:\/|$)/i.test((req.url ?? '').split('?')[0])) {
+          (res as Response).locals.aggregatorRawBody = buf.toString('utf8');
+        }
+      },
+    }));
     app.use((error: any, req: Request, res: Response, next: NextFunction) => {
       if (error?.type === 'entity.too.large') {
         res.status(413).json({
@@ -268,7 +275,7 @@ export function startServer(): Promise<void> {
       res.status(db.ok ? 200 : 503).json({
         status: db.ok ? 'ok' : 'error',
         db: db.ok ? 'ok' : db.error,
-        service: 'Flo Local API',
+        service: 'GULF POS Local API',
         version: process.env.npm_package_version || '2.4.7',
         timestamp: new Date().toISOString(),
       });
@@ -315,7 +322,7 @@ export function startServer(): Promise<void> {
       app.get('/', (_req: Request, res: Response) => {
         res.send(`
           <html><body style="font-family:sans-serif;padding:2rem">
-            <h2>Flo – Frontend not built</h2>
+            <h2>GULF POS – Frontend not built</h2>
             <p>Run <code>npm run build:frontend</code> then restart the app.</p>
           </body></html>
         `);

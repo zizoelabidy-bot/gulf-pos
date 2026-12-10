@@ -278,7 +278,7 @@ export function registerIpcHandlers(
 
       const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
       const result = await dialog.showSaveDialog({
-        defaultPath: path.join(app.getPath('documents'), `flo-backup-${timestamp}.db`),
+        defaultPath: path.join(app.getPath('documents'), `gulf-backup-${timestamp}.db`),
         filters: [{ name: 'SQLite Database', extensions: ['db'] }],
       });
 
@@ -326,7 +326,7 @@ export function registerIpcHandlers(
       } else if (!fs.existsSync(backupPath)) {
         return { success: false, error: 'Backup file no longer exists' };
       } else if (!isManagedBackupFile(backupPath)) {
-        return { success: false, error: 'Restore source must be a Flo-managed backup file' };
+        return { success: false, error: 'Restore source must be a GULF POS-managed backup file' };
       }
 
       const backupVersion = getSchemaVersionFromBackup(backupPath);

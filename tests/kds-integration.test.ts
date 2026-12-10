@@ -70,7 +70,7 @@ async function run() {
     // Seed kitchen staff (chef) and non-kitchen staff (server)
     db.prepare(`
       INSERT INTO users (id, name, email, password, role, is_active)
-      VALUES ('user-chef-1', 'Chef User', 'chef@flo.local', ?, 'chef', 1)
+      VALUES ('user-chef-1', 'Chef User', 'chef@gulfpos.local', ?, 'chef', 1)
     `).run(hashedPass);
 
     db.prepare('INSERT INTO categories (id, name, sort_order) VALUES (?, ?, ?)').run(
@@ -131,7 +131,7 @@ async function run() {
       now(),
     );
     db.prepare(`INSERT INTO users (id, name, email, password, role, is_active, station_assignments_configured, created_at, updated_at)
-      VALUES ('user-unrestricted-manager', 'Unrestricted Manager', 'unrestricted@flo.local', ?, 'manager', 1, 1, ?, ?)`).run(
+      VALUES ('user-unrestricted-manager', 'Unrestricted Manager', 'unrestricted@gulfpos.local', ?, 'manager', 1, 1, ?, ?)`).run(
       hashedPass,
       now(),
       now(),
@@ -163,7 +163,7 @@ async function run() {
 
     db.prepare(`
       INSERT INTO users (id, name, email, password, role, is_active)
-      VALUES ('user-server-1', 'Server User', 'server@flo.local', ?, 'server', 1)
+      VALUES ('user-server-1', 'Server User', 'server@gulfpos.local', ?, 'server', 1)
     `).run(hashedPass);
 
     // 1. Missing credentials returns 400
@@ -173,19 +173,19 @@ async function run() {
     // 2. Invalid credentials returns 401
     const res2 = await request(`http://127.0.0.1:${port}`)
       .post('/api/auth/login')
-      .send({ email: 'chef@flo.local', password: 'wrong' });
+      .send({ email: 'chef@gulfpos.local', password: 'wrong' });
     assert(res2.status === 401, 'Should return 401 for invalid password');
 
     // 3. Non-kitchen staff role (server) returns 403 Forbidden
     const res3 = await request(`http://127.0.0.1:${port}`)
       .post('/api/auth/login')
-      .send({ email: 'server@flo.local', password: 'KitchenPass123!' });
+      .send({ email: 'server@gulfpos.local', password: 'KitchenPass123!' });
     assert(res3.status === 403, 'Should deny access (403) to non-kitchen roles');
 
     // 4. Kitchen staff role (chef) succeeds
     const chefLogin = await request(`http://127.0.0.1:${port}`)
       .post('/api/auth/login')
-      .send({ email: 'chef@flo.local', password: 'KitchenPass123!' });
+      .send({ email: 'chef@gulfpos.local', password: 'KitchenPass123!' });
     assert(chefLogin.status === 200, 'Chef login succeeds on KDS API');
     assert(!!chefLogin.body.access_token, 'Chef login returns access_token');
 
@@ -202,7 +202,7 @@ async function run() {
 
     const relogin = await request(`http://127.0.0.1:${port}`)
       .post('/api/auth/login')
-      .send({ email: 'chef@flo.local', password: 'KitchenPass123!' });
+      .send({ email: 'chef@gulfpos.local', password: 'KitchenPass123!' });
     assert(relogin.status === 200, 'Chef can log in again after standalone logout');
     token = relogin.body.access_token;
 
@@ -234,7 +234,7 @@ async function run() {
 
     const unrestrictedLogin = await request(`http://127.0.0.1:${port}`)
       .post('/api/auth/login')
-      .send({ email: 'unrestricted@flo.local', password: 'KitchenPass123!' });
+      .send({ email: 'unrestricted@gulfpos.local', password: 'KitchenPass123!' });
     assert(unrestrictedLogin.status === 200, 'Unrestricted manager can log in to standalone KDS');
     const unrestrictedOrders = await request(`http://127.0.0.1:${port}`)
       .get('/api/kds/orders')

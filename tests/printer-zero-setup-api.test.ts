@@ -105,11 +105,11 @@ async function runTests() {
   const db = getDatabase();
   db.prepare(
     `INSERT OR IGNORE INTO users (id, name, email, password, role, is_active, created_at, updated_at)
-     VALUES ('owner-1', 'Owner', 'owner@flo.local', 'unused', 'owner', 1, ?, ?)`,
+     VALUES ('owner-1', 'Owner', 'owner@gulfpos.local', 'unused', 'owner', 1, ?, ?)`,
   ).run(now(), now());
   db.prepare(
     `INSERT OR IGNORE INTO users (id, name, email, password, role, is_active, created_at, updated_at)
-     VALUES ('server-1', 'Server', 'server@flo.local', 'unused', 'server', 1, ?, ?)`,
+     VALUES ('server-1', 'Server', 'server@gulfpos.local', 'unused', 'server', 1, ?, ?)`,
   ).run(now(), now());
   for (const [key, value] of [
     ['country', 'IN'],
@@ -127,7 +127,7 @@ async function runTests() {
   app.use((req: any, _res: any, next: any) => {
     req.user = {
       userId: currentUserId,
-      email: currentUserId === 'server-1' ? 'server@flo.local' : 'owner@flo.local',
+      email: currentUserId === 'server-1' ? 'server@gulfpos.local' : 'owner@gulfpos.local',
       role: currentUserId === 'server-1' ? 'server' : 'owner',
     };
     next();
@@ -266,7 +266,7 @@ async function runTests() {
       await new Promise((resolve) => setImmediate(resolve));
       assertEqualOrThrow(paperOut.printed.length, 0, 'the printer kept no printed bytes');
       assertOrThrow(
-        Buffer.from(paperOut.received).includes('Flo Printer Test') &&
+        Buffer.from(paperOut.received).includes('GULF POS Printer Test') &&
           Buffer.from(paperOut.received).includes('Network / USB test print'),
         'the test page payload was sent before the probe',
       );

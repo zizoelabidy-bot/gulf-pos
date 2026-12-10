@@ -1903,7 +1903,7 @@ export const MAX_RETAINED_RESTORE_SAFETY_COPIES = 3;
 /** True for the retained copies a successful restore leaves behind as an undo. */
 export function isRestoreSafetyCopyName(fileName: string): boolean {
   return (
-    fileName.startsWith('flo-backup-') &&
+    (fileName.startsWith('gulf-backup-') || fileName.startsWith('flo-backup-')) &&
     fileName.includes('-pre-restore-') &&
     fileName.endsWith('.db')
   );
@@ -1927,7 +1927,7 @@ export function retainRestoreSafetyCopy(
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
   const retainedPath = path.join(
     getBackupDir(),
-    `flo-backup-${timestamp}-pre-restore-v${schemaVersion}.db`,
+    `gulf-backup-${timestamp}-pre-restore-v${schemaVersion}.db`,
   );
   try {
     if (!pathEntryExists(recoveryPath)) return null;
@@ -2811,7 +2811,7 @@ export function autoRepairSchemaDrift(): void {
     fs.mkdirSync(backupDir, { recursive: true });
     const snapshotPath = path.join(
       backupDir,
-      `flo-backup-${new Date().toISOString().replace(/[:.]/g, '-')}-pre-v${version}-schema-repair.db`,
+      `gulf-backup-${new Date().toISOString().replace(/[:.]/g, '-')}-pre-v${version}-schema-repair.db`,
     );
     try {
       db.exec(`VACUUM INTO '${snapshotPath.replace(/'/g, "''")}'`);
@@ -2982,7 +2982,7 @@ export async function createBackupUnlocked(
   const uniqueSuffix = crypto.randomBytes(4).toString('hex');
   const backupDir = getBackupDir();
   const stagingDir = options?.stagingDirectory ? path.resolve(options.stagingDirectory) : backupDir;
-  const tempPath = path.join(stagingDir, `flo-backup-${timestamp}-${uniqueSuffix}.db`);
+  const tempPath = path.join(stagingDir, `gulf-backup-${timestamp}-${uniqueSuffix}.db`);
   const finalPath = targetPath ? path.resolve(targetPath) : tempPath;
   const stagedTargetPath =
     finalPath !== tempPath
@@ -3602,7 +3602,7 @@ export function listBackupsPage(options: BackupPaginationOptions = {}): BackupPa
 
   let candidates = fs
     .readdirSync(backupDir)
-    .filter((fileName) => fileName.startsWith('flo-backup-') && fileName.endsWith('.db'))
+    .filter((fileName) => (fileName.startsWith('gulf-backup-') || fileName.startsWith('flo-backup-')) && fileName.endsWith('.db'))
     .map((fileName) => ({ fileName, fullPath: resolveContainedPath(backupDir, fileName) }))
     .filter((entry): entry is { fileName: string; fullPath: string } => {
       if (!entry.fullPath) return false;
@@ -3670,7 +3670,7 @@ export function deleteBackup(fileName: string): void {
     error.code = 'ERR_INVALID_BACKUP_NAME';
     return error;
   };
-  if (!/^flo-backup-[\w.-]+\.db$/.test(fileName)) {
+  if (!/^(?:gulf|flo)-backup-[\w.-]+\.db$/.test(fileName)) {
     throw invalidName();
   }
   const backupDir = getBackupDir();
@@ -3699,7 +3699,7 @@ export function isManagedBackupFile(candidatePath: string): boolean {
   }
   if (!resolved.startsWith(backupDir + path.sep)) return false;
   const fileName = path.basename(resolved);
-  if (!fileName.startsWith('flo-backup-') || !fileName.endsWith('.db')) return false;
+  if (!(fileName.startsWith('gulf-backup-') || fileName.startsWith('flo-backup-')) || !fileName.endsWith('.db')) return false;
   try {
     return fs.statSync(resolved).isFile();
   } catch {
@@ -6307,7 +6307,7 @@ export function restoreBackup(
         backupSchemaVersion: 0,
         currentSchemaVersion: getCurrentSchemaVersion(),
         tablesRestored: 0,
-        error: 'Restore source is not a readable Flo database file',
+        error: 'Restore source is not a readable GULF POS database file',
       };
     }
 
@@ -10642,6 +10642,48 @@ export const MIGRATIONS: { version: number; name: string; up: () => void }[] = [
       `);
     },
   },
+  {
+    version: 132,
+    name: 'add_order_gateway',
+    up: () => {
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS order_gateway_config (
+          id INTEGER PRIMARY KEY CHECK (id = 1),
+          enabled INTEGER NOT NULL DEFAULT 0,
+          base_url TEXT,
+          store_id TEXT,
+          token_enc TEXT,
+          accepting_orders INTEGER NOT NULL DEFAULT 1,
+          pickup_enabled INTEGER NOT NULL DEFAULT 1,
+          delivery_enabled INTEGER NOT NULL DEFAULT 0,
+          delivery_fee REAL NOT NULL DEFAULT 0,
+          min_order REAL NOT NULL DEFAULT 0,
+          restaurant_name TEXT,
+          last_poll_at TEXT,
+          last_menu_at TEXT,
+          last_error TEXT,
+          updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+        INSERT OR IGNORE INTO order_gateway_config (id) VALUES (1);
+        CREATE TABLE IF NOT EXISTS order_gateway_status_sent (
+          ref TEXT PRIMARY KEY,
+          status TEXT NOT NULL,
+          sent_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+      `);
+    },
+  },
+  {
+    version: 133,
+    name: 'add_order_gateway_tax_rate',
+    up: () => {
+      // Idempotent: the upgrade-path simulation rewinds user_version and replays migrations.
+      const columns = db.prepare(`PRAGMA table_info(order_gateway_config)`).all() as { name: string }[];
+      if (!columns.some((column) => column.name === 'tax_rate')) {
+        db.exec(`ALTER TABLE order_gateway_config ADD COLUMN tax_rate REAL NOT NULL DEFAULT 0;`);
+      }
+    },
+  },
 ];
 
 export function backfillWhatsAppMessageAttempts(
@@ -10676,7 +10718,7 @@ function syncBackupBeforeMigration(fromVersion: number, toVersion: number): void
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
     targetPath = path.join(
       backupDir,
-      `flo-backup-${timestamp}-pre-v${fromVersion}-to-v${toVersion}.db`,
+      `gulf-backup-${timestamp}-pre-v${fromVersion}-to-v${toVersion}.db`,
     );
 
     if (fs.existsSync(dbPath)) {
@@ -11433,10 +11475,10 @@ function seedCloudSyncDefaults(): void {
   if (!serverUrl) upsertSetting('cloud_server_url', DEFAULT_CLOUD_SERVER_URL);
 
   // Defaults mirror FloAdmin store defaults; actual transmission is gated on api_key.
-  insertSettingIfMissing('cloud_sync_enabled', '1');
+  insertSettingIfMissing('cloud_sync_enabled', '0');
   insertSettingIfMissing('cloud_orders_enabled', '0');
-  insertSettingIfMissing('cloud_reports_enabled', '1');
-  insertSettingIfMissing('cloud_command_polling_enabled', '1');
+  insertSettingIfMissing('cloud_reports_enabled', '0');
+  insertSettingIfMissing('cloud_command_polling_enabled', '0');
   insertSettingIfMissing('cloud_connected', 'false');
   insertSettingIfMissing('cloud_registration_status', 'unregistered');
 
@@ -11496,18 +11538,18 @@ function seedInstallDefaults(): void {
   insert('custom_charges', '[]');
   insert('cloud_server_url', DEFAULT_CLOUD_SERVER_URL);
   insert('cloud_connected', 'false');
-  insert('cloud_sync_enabled', '1');
+  insert('cloud_sync_enabled', '0');
   insert('cloud_orders_enabled', '0');
-  insert('cloud_reports_enabled', '1');
-  insert('cloud_command_polling_enabled', '1');
+  insert('cloud_reports_enabled', '0');
+  insert('cloud_command_polling_enabled', '0');
   insert('cloud_registration_status', 'unregistered');
-  insert('anonymous_data_consent', 'true');
-  insert('telemetry_enabled', 'true');
+  insert('anonymous_data_consent', 'false');
+  insert('telemetry_enabled', 'false');
   insert(
     'telemetry_scope',
     'usage_stats,country,app_version,platform,session_duration,feature_usage,error_diagnostics',
   );
-  insert('diagnostics_consent', 'true');
+  insert('diagnostics_consent', 'false');
   insert('kds_enabled', 'true');
   insert('require_kitchen_delivered_before_settlement', 'false');
   insert('server_app_enabled', 'true');

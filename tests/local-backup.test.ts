@@ -109,7 +109,7 @@ async function main(): Promise<void> {
   }
 
   const stamp = new Date('2026-10-22T13:05:09.456Z');
-  assert.equal(localBackupFileName(stamp), 'flo-backup-2026-10-22T13-05-09-456Z.db');
+  assert.equal(localBackupFileName(stamp), 'gulf-backup-2026-10-22T13-05-09-456Z.db');
   assert.equal(
     parseLocalBackupTime(localBackupFileName(stamp)),
     Date.UTC(2026, 9, 22, 13, 5, 9, 456),
@@ -354,7 +354,7 @@ async function main(): Promise<void> {
   const api = express();
   api.use(express.json());
   api.use((req: any, _res: any, next: any) => {
-    req.user = { userId: 'owner-1', email: 'owner@flo.local', role: 'owner' };
+    req.user = { userId: 'owner-1', email: 'owner@gulfpos.local', role: 'owner' };
     next();
   });
   api.use('/api/db-tools', databaseToolsRoutes);

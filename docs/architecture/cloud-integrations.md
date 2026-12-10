@@ -1,6 +1,6 @@
 # Cloud integrations
 
-Every network feature FloCafe has, what it talks to, what enables it, and what happens when the
+Every network feature GULF POS has, what it talks to, what enables it, and what happens when the
 network is absent. The principle that keeps all of them optional is
 [0001: offline-first core](../decisions/0001-offline-first-core.md); this page is the current
 inventory, not the rationale.
@@ -17,7 +17,7 @@ by default and is restore-protected across database restore and import.
 `FLO_MATRIX_OFFLINE` is `1`, and `getOfflineModeAbortSignal()`, which aborts when Offline mode turns
 on. While it is on:
 
-- FloAdmin cloud sync starts no timers (including auto-registration retries) and `trackedFetch`
+- cloud service cloud sync starts no timers (including auto-registration retries) and `trackedFetch`
   refuses or aborts every request; turning the mode off reloads sync and refreshes registration.
 - Google Drive scheduled backups do not run, and connecting, listing, backing up and restoring fail
   with the `offline` error code, and in-flight Drive work is cancelled. Disconnecting retains the
@@ -109,7 +109,7 @@ The same `telemetry_enabled` switch also gates PostHog usage events and the inst
 described under PostHog below. The collector at `https://telemetry.flopos.com/collect` sends no name
 and no email.
 
-**Run mode and install source.** Every telemetry event and every FloAdmin registration carries two
+**Run mode and install source.** Every telemetry event and every cloud service registration carries two
 provenance fields, so a merchant install is distinguishable from a developer's local run. `run_mode`
 is `packaged` or `dev`, read from `app.isPackaged`. `install_source` is `github`, `ms_store`,
 `mac_app_store`, `snap`, `appimage`, `flatpak`, `deb`, `rpm`, `linux_package`, or `dev`, resolved in
@@ -371,10 +371,10 @@ mismatched acknowledgment is retained as a visible permanent rejection.
 `diagnostics_transmission_enabled`. The one-time upgrade migration enables transmission for
 unconfigured legacy installs that already have users while preserving an explicit refusal; a fresh
 install keeps transmission off until the merchant opts in through Settings. A merchant can change the
-choice at any time through Settings. Consent changes synchronize with FloAdmin
+choice at any time through Settings. Consent changes synchronize with cloud service
 using an idempotent change ID, and remote opt-out takes precedence over startup initialization. Cloud
 deletion blocks all diagnostics delivery. With a configured signed cloud connection reports go to
-FloAdmin. Without one, they use the anonymous collector only when `telemetry_enabled` is also on;
+cloud service. Without one, they use the anonymous collector only when `telemetry_enabled` is also on;
 otherwise they remain local. Consent and transmission are separate from anonymous usage telemetry.
 
 The health endpoint's response contract is documented in the
@@ -467,10 +467,10 @@ cancelled when Offline mode turns on or during shutdown rather than left to fail
 
 **Credential handling and session lifecycle.** Session files live under
 `path.join(app.getPath('userData'), 'whatsapp-auth')`, created with mode `0o700`. On macOS DMG and ZIP
-builds this resolves to `~/Library/Application Support/Flo Cafe/whatsapp-auth`; on Mac App Store
+builds this resolves to `~/Library/Application Support/GULF POS/whatsapp-auth`; on Mac App Store
 sandbox builds (`com.flo.desktop`) it resolves inside the app container at
-`~/Library/Containers/com.flo.desktop/Data/Library/Application Support/Flo Cafe/whatsapp-auth`. The
-session credential is not encrypted at rest, which is a consequence of the protocol library FloCafe
+`~/Library/Containers/com.flo.desktop/Data/Library/Application Support/GULF POS/whatsapp-auth`. The
+session credential is not encrypted at rest, which is a consequence of the protocol library GULF POS
 uses and a reason the containing filesystem matters:
 
 - **Pairing and restart sequence (`515`).** Credential writes queued from an active socket's
@@ -496,9 +496,9 @@ uses and a reason the containing filesystem matters:
   `whatsapp_connected_phone`, and wipes `whatsapp-auth/` via `scheduleAuthWipe()` so the next
   connection attempt starts a clean pairing flow.
 
-## FloAdmin cloud sync
+## cloud service cloud sync
 
-Optional synchronisation with the FloAdmin back office, plus account deletion and recovery.
+Optional synchronisation with the cloud service back office, plus account deletion and recovery.
 
 **Enabled by** `cloud_sync_enabled`, which ships **on**: a fresh install writes it as `'1'`. Other
 flags in the same group are `cloud_orders_enabled`, `cloud_reports_enabled`, and
@@ -518,7 +518,7 @@ key immediately, so **there is no claim step, no pending state, and no human app
 
 **One stale claim message survives.** `mobilePairingErrorMessage()` in
 [`main/routes/index.ts`](../../main/routes/index.ts) still tells a merchant that the POS "hasn't
-been claimed in FloAdmin yet" and to complete registration there, returned with HTTP 409 when the
+been claimed in cloud service yet" and to complete registration there, returned with HTTP 409 when the
 backend reports the store is not registered. That message contradicts the zero-touch behaviour
 above: the merchant has nothing to claim. The message is reachable from the mobile pairing
 endpoint, so this is shipped behaviour, not dead text. Treat it as a product-copy bug to raise

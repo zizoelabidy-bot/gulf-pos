@@ -19,6 +19,7 @@ import { deliveryRoutes } from './delivery';
 import { purchasingRoutes } from './purchasing';
 import { foodCostRoutes } from './food-cost';
 import { integrationsHubRoutes, aggregatorWebhookRoutes } from './integrations-hub';
+import { orderGatewayRoutes } from './order-gateway';
 import { cardTerminalRoutes, cardTerminalWebhookRoutes } from './card-terminal';
 import { licenseRoutes } from './license';
 import { LicenseError, requireActiveLicense } from '../services/licensing';
@@ -149,7 +150,7 @@ export function registerRoutes(app: Express): void {
   app.use('/api/delivery', deliveryRoutes);
   app.use('/api/purchasing', purchasingRoutes);
   app.use('/api/food-cost', foodCostRoutes);
-  app.use('/api/integrations', aggregatorWebhookRoutes, integrationsHubRoutes);
+  app.use('/api/integrations', aggregatorWebhookRoutes, integrationsHubRoutes, orderGatewayRoutes);
   app.use('/api/card-terminal', cardTerminalWebhookRoutes, cardTerminalRoutes);
   app.use('/api/tables', tableRoutes);
   app.use('/api/kitchen-stations', kitchenStationRoutes);

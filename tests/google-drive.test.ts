@@ -194,7 +194,7 @@ async function main(): Promise<void> {
       .readdirSync(path.join(testDir, 'backups'))
       .some(
         (fileName: string) =>
-          fileName.startsWith('flo-backup-') && !backupNamesBeforeDriveSnapshot.has(fileName),
+          (fileName.startsWith('gulf-backup-') || fileName.startsWith('flo-backup-')) && !backupNamesBeforeDriveSnapshot.has(fileName),
       ),
     false,
     'Drive staging does not leave temporary copies in managed local backups',

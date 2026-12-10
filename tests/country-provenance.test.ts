@@ -34,6 +34,18 @@ Module._load = function (request: string, parent: unknown, isMain: boolean) {
       },
     };
   }
+  // GULF POS hard-blocks legacy cloud in production, so registration never
+  // runs (proven by tests/cloud-deletion-recovery.test.ts). This suite keeps
+  // covering the payload construction itself, so the block is stubbed off here.
+  if (request === './offline-mode' || request.endsWith('/services/offline-mode')) {
+    return {
+      isLegacyCloudBlocked: () => false,
+      isOfflineMode: () => process.env.FLO_MATRIX_OFFLINE === '1',
+      assertOnlineAllowed: () => {},
+      getOfflineModeAbortSignal: () => new AbortController().signal,
+      onOfflineModeEnabled: () => () => {},
+    };
+  }
   return originalLoad.apply(this, arguments as any);
 };
 

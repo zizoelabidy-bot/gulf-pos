@@ -41,6 +41,30 @@ export function resolveTitleBarMode(probe: {
   return 'native-overlay';
 }
 
+/**
+ * Default main-window size that always fits the display it opens on. The old
+ * fixed 1400x900 (minimum 1024x768) was taller than many Windows laptops and
+ * 1366x768 desktops once display scaling (125-150%) is applied, which cut off
+ * the bottom of the app.
+ */
+export function fitMainWindowToWorkArea(workArea: { width: number; height: number }): {
+  width: number;
+  height: number;
+  minWidth: number;
+  minHeight: number;
+  shouldMaximize: boolean;
+} {
+  const w = Math.max(640, Math.floor(workArea.width));
+  const h = Math.max(480, Math.floor(workArea.height));
+  return {
+    width: Math.min(1400, w),
+    height: Math.min(900, h),
+    minWidth: Math.min(960, w),
+    minHeight: Math.min(560, h),
+    shouldMaximize: w <= 1440 || h <= 820,
+  };
+}
+
 export function createMainWindow(
   BrowserWindowConstructor: BrowserWindowConstructor,
   preload: string,
@@ -70,7 +94,7 @@ export function createMainWindow(
     height: 900,
     minWidth: 1024,
     minHeight: 768,
-    title: 'Flo',
+    title: 'GULF POS',
     titleBarStyle: platform === 'darwin' ? 'hiddenInset' : 'hidden',
     ...(resolvedTitleBarMode === 'native-overlay'
       ? {
@@ -138,7 +162,7 @@ export function getPopupWindowOptions(isBlank: boolean): BrowserWindowConstructo
   return {
     width: isBlank ? 800 : 1280,
     height: isBlank ? 600 : 800,
-    title: isBlank ? 'Print Receipt' : 'Flo - Kitchen Display',
+    title: isBlank ? 'Print Receipt' : 'GULF POS - Kitchen Display',
     autoHideMenuBar: isBlank,
     webPreferences: {
       contextIsolation: true,
@@ -151,7 +175,7 @@ export function getKdsWindowOptions(): BrowserWindowConstructorOptions {
   return {
     width: 1200,
     height: 800,
-    title: 'Flo - Kitchen Display',
+    title: 'GULF POS - Kitchen Display',
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,

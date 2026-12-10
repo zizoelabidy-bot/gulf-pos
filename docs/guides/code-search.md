@@ -1,6 +1,6 @@
 # Indexed code search
 
-FloCafe supports optional local indexed search with
+GULF POS supports optional local indexed search with
 [XERJ](https://github.com/xerj-org/xerj). It complements `rg`: use `rg` when you know a filename or
 symbol, and indexed search when you need a small relevant passage from an unfamiliar or cross-cutting
 part of the repository.
@@ -20,7 +20,7 @@ npm run search:doctor
 The wrapper also checks the standard installer locations when a desktop application does not inherit
 your shell `PATH`. Set `XERJ_BIN` to an absolute executable path when using another location.
 
-## Start and index FloCafe
+## Start and index GULF POS
 
 Keep the server running in one terminal:
 
@@ -49,7 +49,7 @@ do not enter the index. The selected plan indexes code and current documentation
 
 The server binds to loopback through `--insecure`. Every process on the same machine can read or
 change its indices, so do not expose port `9200` to a LAN or public interface. The shared server data
-lives under the operating system's local application-data directory, while FloCafe's index state
+lives under the operating system's local application-data directory, while GULF POS's index state
 lives under `.xerj/`, which Git ignores. This lets one local node hold the `flocafe`, `revflo`,
 `orderflow`, and `floadmin` corpora without port conflicts. Set `XERJ_DATA_DIR` only when you need a
 different shared location.
@@ -74,7 +74,7 @@ context load with another.
 Run `npm run search:doctor` when the tools are unavailable. The usual causes are a stopped local
 server, a missing per-machine MCP registration, or a desktop application that needs restarting.
 
-XERJ exposes tools that can publish feedback. FloCafe's no-unapproved-mutations rule still applies:
+XERJ exposes tools that can publish feedback. GULF POS's no-unapproved-mutations rule still applies:
 agents and contributors must not submit feedback, issues, pull requests, or other external changes
 without explicit authorization.
 

@@ -40,6 +40,20 @@ function stackFrames(stack: string) {
 }
 
 Module._load = function (request: string) {
+  // GULF POS hard-blocks legacy cloud in production; this suite exercises
+  // internal logic, so the block is stubbed off here. The block itself is
+  // proven by tests/telemetry-delivery.test.ts and
+  // tests/anonymous-diagnostics-delivery.test.ts.
+  if (request === './offline-mode' || request.endsWith('/services/offline-mode')) {
+    return {
+      isLegacyCloudBlocked: () => false,
+      isOfflineMode: () => process.env.FLO_MATRIX_OFFLINE === '1',
+      assertOnlineAllowed: () => {},
+      getOfflineModeAbortSignal: () => new AbortController().signal,
+      onOfflineModeEnabled: () => () => {},
+    };
+  }
+
   if (request === 'electron') {
     return { app: { isPackaged: true, getPath: () => testDir, getVersion: () => '1.2.3' } };
   }
@@ -206,6 +220,8 @@ async function mainTest(): Promise<void> {
   process.env.FLO_POSTHOG_DEV = '1';
   Object.defineProperty(process, 'type', { value: 'browser', configurable: true });
   initDatabase();
+  // GULF POS defaults diagnostics_consent to 'false' on fresh installs (owner privacy default); this suite exercises an opted-in install.
+  setSetting('diagnostics_consent', 'true');
   setSetting('posthog_host', 'https://us.i.posthog.com');
   setSetting('posthog_project_token', 'phc_test');
   setSetting('product_analytics_level', 'off');

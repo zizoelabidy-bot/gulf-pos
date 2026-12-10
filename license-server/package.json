@@ -1,0 +1,12 @@
+{
+  "name": "gulfpos-license-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test/core.test.mjs",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

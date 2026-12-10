@@ -31,6 +31,20 @@ function restoreEnv(): void {
   else process.env.FLO_MATRIX_OFFLINE = priorOffline;
 }
 Module._load = function (request: string, parent: unknown, isMain: boolean) {
+  // GULF POS hard-blocks legacy cloud in production; this suite exercises
+  // internal logic, so the block is stubbed off here. The block itself is
+  // proven by tests/telemetry-delivery.test.ts and
+  // tests/anonymous-diagnostics-delivery.test.ts.
+  if (request === './offline-mode' || request.endsWith('/services/offline-mode')) {
+    return {
+      isLegacyCloudBlocked: () => false,
+      isOfflineMode: () => process.env.FLO_MATRIX_OFFLINE === '1',
+      assertOnlineAllowed: () => {},
+      getOfflineModeAbortSignal: () => new AbortController().signal,
+      onOfflineModeEnabled: () => () => {},
+    };
+  }
+
   if (request === 'electron') {
     return { app: { isPackaged: true, getPath: () => testDir, getVersion: () => '3.11.0' } };
   }
@@ -711,6 +725,10 @@ async function main() {
   setSetting(db, 'cloud_server_url', 'https://example.invalid');
   setSetting(db, 'cloud_registration_status', 'registered');
   setSetting(db, 'cloud_services_disabled_by_user', 'false');
+  // GULF POS defaults diagnostics_consent to 'false' on fresh installs, which the
+  // consent migration turns into a pending sync; this scenario is a reconciled store.
+  setSetting(db, 'diagnostics_consent_sync_pending', 'false');
+  setSetting(db, 'diagnostics_consent_remote_initialized', 'true');
   const priorSignedFetch = (cloudSync as any).signedFetch;
   const signedReportBodies: string[] = [];
   const signedStatuses = [429, 503];
@@ -1106,7 +1124,7 @@ async function main() {
   setSetting(db, 'diagnostics_transmission_enabled', 'false');
   db.prepare("DELETE FROM settings WHERE key = 'diagnostics_settings_explicit'").run();
   db.prepare(
-    "INSERT OR IGNORE INTO users (id, name, email, password, role, is_active) VALUES ('diag-upgrade-owner', 'Upgrade Owner', 'upgrade-owner@flo.local', 'x', 'owner', 1)",
+    "INSERT OR IGNORE INTO users (id, name, email, password, role, is_active) VALUES ('diag-upgrade-owner', 'Upgrade Owner', 'upgrade-owner@gulfpos.local', 'x', 'owner', 1)",
   ).run();
   db.pragma('user_version = 108');
   closeDatabase();
@@ -1310,7 +1328,7 @@ async function main() {
   setSetting(db, 'diagnostics_transmission_enabled', 'false');
   db.prepare("DELETE FROM settings WHERE key = 'diagnostics_settings_explicit'").run();
   db.prepare(
-    "INSERT OR IGNORE INTO users (id, name, email, password, role, is_active) VALUES ('diag-upgrade-owner', 'Upgrade Owner', 'upgrade-owner@flo.local', 'x', 'owner', 1)",
+    "INSERT OR IGNORE INTO users (id, name, email, password, role, is_active) VALUES ('diag-upgrade-owner', 'Upgrade Owner', 'upgrade-owner@gulfpos.local', 'x', 'owner', 1)",
   ).run();
   db.pragma('user_version = 108');
   closeDatabase();

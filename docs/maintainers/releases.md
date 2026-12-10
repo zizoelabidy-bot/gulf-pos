@@ -1,6 +1,6 @@
 # Desktop releases
 
-FloCafe desktop releases use one electron-builder pipeline and publish to GitHub Releases for
+GULF POS desktop releases use one electron-builder pipeline and publish to GitHub Releases for
 Windows (NSIS), macOS (DMG and ZIP), and Linux (AppImage, deb, rpm, Snap). AppX and Mac App Store
 packages are produced by the same tag build and uploaded as GitHub release assets; they are not
 consumed by `electron-updater` and are not submitted to their stores by this pipeline. Snap Store
@@ -109,11 +109,11 @@ then confirm the symbol sets under Error tracking settings in PostHog.
 
 The NSIS installer includes [`build/installer.nsh`](../../build/installer.nsh), wired through
 `build.nsis.include`. On install it deletes and recreates one inbound rule named
-`FloCafe Secure Network`, scoped to the installed program, TCP ports `443,3441-3470`, the Private
+`GULF POS Secure Network`, scoped to the installed program, TCP ports `443,3441-3470`, the Private
 profile, and the local subnet; on uninstall it deletes only that rule. The rule needs an elevated
 installer. When the installer is not elevated, `netsh` fails quietly and Settings offers a one-time
 **Allow other devices in Windows Firewall** action that shows a single Windows elevation prompt. The
-installer and uninstaller never touch certificate stores, so a device's trust in the FloCafe CA is
+installer and uninstaller never touch certificate stores, so a device's trust in the GULF POS CA is
 never removed silently. The APPX packages do not run installer scripts and create no firewall rule.
 `tests/secure-network-windows.test.ts` pins the rule's scope and keeps the installer and the app's
 port range in agreement.
@@ -196,7 +196,7 @@ observe.
 ## Manual pre-release QA
 
 CI covers Chromium in Electron and the packaged desktop app. The standalone server app on port
-`3003` is the one surface FloCafe does not control the runtime for: staff reach it from whatever
+`3003` is the one surface GULF POS does not control the runtime for: staff reach it from whatever
 browser their device has. Before promoting a stable release, check it on:
 
 - **Safari on iOS**, current major version.

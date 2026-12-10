@@ -21,6 +21,20 @@ const originalLoad = Module._load;
 let appMock: { isPackaged?: boolean } | undefined | 'throw' = { isPackaged: true };
 
 Module._load = function (request: string, parent: unknown, isMain: boolean) {
+  // GULF POS hard-blocks legacy cloud in production; this suite exercises
+  // internal logic, so the block is stubbed off here. The block itself is
+  // proven by tests/telemetry-delivery.test.ts and
+  // tests/anonymous-diagnostics-delivery.test.ts.
+  if (request === './offline-mode' || request.endsWith('/services/offline-mode')) {
+    return {
+      isLegacyCloudBlocked: () => false,
+      isOfflineMode: () => process.env.FLO_MATRIX_OFFLINE === '1',
+      assertOnlineAllowed: () => {},
+      getOfflineModeAbortSignal: () => new AbortController().signal,
+      onOfflineModeEnabled: () => () => {},
+    };
+  }
+
   if (request === 'electron') {
     if (appMock === 'throw') throw new Error("Cannot find module 'electron'");
     return appMock ? { app: { ...appMock, getVersion: () => '0.0.0-provenance-test' } } : undefined;
